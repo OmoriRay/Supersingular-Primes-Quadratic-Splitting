@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite this preprint using the author and version below."
+title: "Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting"
+authors:
+  - name: "omoriray"
+version: "1.0.0"
+date-released: "2026-12-27"
+license: MIT
+keywords:
+  - "supersingular primes"
+  - "quadratic splitting"
+  - "complex multiplication"
+  - "binary quadratic forms"
+  - "large sieve"
+  - "MSC 2020 11G05"
+  - "MSC 2020 11G15"
+  - "MSC 2020 11N36"
+  - "MSC 2020 11R37"
+abstract: "Let E be a geometrically non-CM elliptic curve over a number field and suppose its j-invariant has a real conjugate. We give lower bounds for the number of rational primes admitting a degree-one place of Q(j) above which E has good supersingular reduction at every place of the base field. We impose simultaneous quadratic splitting conditions."
+preferred-citation:
+  type: unpublished
+  title: "Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting"
+  authors:
+    - name: "omoriray"
+  year: 2026
+  month: 12
+  notes: "Paper 6, preprint v1.0.0, December 27, 2026."

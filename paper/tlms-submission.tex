@@ -1,0 +1,1076 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[hidelinks,unicode,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting},
+  pdfauthor={omoriray}}
+\setlength{\emergencystretch}{2em}
+\setlength{\textwidth}{5.65in}
+\setlength{\textheight}{8.65in}
+\calclayout
+\raggedbottom
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\thetheorem}{\Alph{theorem}}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pp}{\mathfrak p}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\disc}{disc}
+\title[Supersingular primes and quadratic splitting]{Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting}
+\author{omoriray}
+% \address{[Institution and postal address]}
+% \email{[Corresponding author's email]}
+\date{December 27, 2026 (v1.0.0)}
+\subjclass[2020]{Primary 11G05; Secondary 11G15, 11N36, 11R37}
+\keywords{Supersingular primes, quadratic splitting, complex multiplication,
+binary quadratic forms, large sieve}
+\begin{document}
+\begin{abstract}
+Let $E/F$ be a geometrically non-CM elliptic curve over a number field.
+Suppose $j_E$ has a real conjugate. We count rational primes admitting
+a degree-one place of $\Q(j_E)$ above which $E$ has good supersingular
+reduction at every place of $F$. We require inertia in a fixed nonempty
+finite family of imaginary quadratic fields and splitting in any
+fixed finite family of real quadratic fields. For all sufficiently
+large $x$ the count up to $x$ is at least
+$\exp(c\log_2 x/(\log_3 x)^2)$, with iterated natural logarithms.
+Quadratic GRH removes one factor of $\log_3 x$.
+The proof combines a sign calculation on two real branches of the
+modular invariant with a bound on how often a single prime can occur
+as the conductor varies. We determine the exact congruence information
+supplied by the ring-class norm and inertia conditions.
+\end{abstract}
+\maketitle
+\tableofcontents
+
+\bigskip
+The main difficulty in counting primes obtained from a signed norm
+is repetition. Here a negative sign detects an inert prime of odd valuation
+but gives no control over its size from below. We vary one prime
+factor of the conductor while holding the other factors fixed.
+At a repeated prime the resulting endomorphisms share a Frobenius.
+Their products give representations by binary quadratic forms.
+This bounds repetition at large primes. For small primes we choose
+the fixed factors simultaneously, keeping track of the number of
+divisors introduced by that choice.
+\clearpage
+\section{Introduction and results}
+\typeout{Disclosure page \thepage}
+\subsection{Methodology and AI Assistance Disclosure}
+% BEGIN_DISCLOSURE
+omoriray directed the project and is solely responsible for this paper.
+OpenAI Codex assisted with the English exposition of the proofs,
+internal review of the arguments and references, revisions and
+computational verification.
+The supplementary verification scripts test finite examples.
+Internal review and computation do not constitute independent peer review.
+% END_DISCLOSURE
+
+\subsection{The counting function}
+Let $F$ be a number field, $E/F$ geometrically non-CM and $J=j_E$.
+Suppose $F_0=\Q(J)$ has a real embedding. This holds in particular
+when $F$ has one. Fix imaginary quadratic fields
+$\mathcal K=(K_1,\ldots,K_k)$, $k\ge1$, and real quadratic fields
+$\mathcal L=(L_1,\ldots,L_r)$, $r\ge0$. No independence of square
+classes is assumed. Write $\Pi(x)=\Pi_{E/F}(x;\mathcal K,\mathcal L)$
+for the number of distinct rational primes $p\le x$ satisfying both
+conditions below.
+\begin{itemize}
+\item The prime $p$ is inert in every $K_i$ and splits in every $L_j$.
+\item There is a degree-one prime $\pp_0$ of $F_0$ over $p$ inert in
+each $F_0K_i/F_0$, such that every prime of $F$ above $\pp_0$ is a
+place of good supersingular reduction of $E$.
+\end{itemize}
+One may omit any fixed finite set throughout. Write $\log_i$ for
+the $i$-fold natural logarithm. Thresholds may depend on the fixed
+data and exclusions.
+
+\begin{theorem}\label{A}
+There is an absolute $c>0$ such that, for every choice of the data
+above and all sufficiently large $x$,
+\begin{equation}\label{lower}
+ \Pi(x)\ge\exp\left(c\,\frac{\log_2 x}{(\log_3 x)^2}\right).
+\end{equation}
+\end{theorem}
+
+\begin{theorem}\label{B}
+(i) Assume GRH for the Dirichlet $L$-functions of quadratic characters
+of prime modulus. For an absolute $c'>0$ and all sufficiently large $x$,
+\[
+ \Pi(x)\ge\exp\left(c'\,\frac{\log_2 x}{\log_3 x}\right).
+\]
+(ii) Unconditionally, either $\Pi(x)\gg\log_2 x$ for all large $x$
+or, for every $\eps>0$, there are arbitrarily large $x$ with
+\begin{equation}\label{sequence}
+ \Pi(x)\ge(\log x)^{1-\eps}.
+\end{equation}
+More sharply, for each $0<\eps<1$, either for all large $x$
+\begin{equation}\label{strong}
+ \Pi(x)\ge\exp\left(c_\eps\,\frac{\log x}{(\log_2 x)^2}\right)
+ \quad(c_\eps>0),
+\end{equation}
+or \eqref{sequence} holds for arbitrarily large $x$.
+\end{theorem}
+
+The alternatives need not be exclusive. Theorem~\ref{A} already gives
+the first branch of the classical dichotomy. We include its independent
+collision proof to isolate the gain from controlling multiplicities.
+The degree-one assertion concerns $F_0$. For example, after base change
+of an elliptic curve over $\Q$ to $K_1$ these primes have degree two
+there. Counting places of $F$ by norm gives at least
+$\Pi(x^{1/[F:F_0]})$ since the relative residue degree is at most
+$[F:F_0]$.
+
+\begin{theorem}\label{C}
+For any fixed $M'\ge1$ put $C=(\Z/M'\Z)^\times$.
+All preceding bounds hold with the additional requirement
+$p\bmod M'\in-C^2$. For the conductors specified below, this coset
+is the exact range allowed by inertia in $K_1$ and odd valuation
+of some norm from $F_D=\Q(z_0)$, where $z_0$ is a real root of the
+class polynomial. Each class occurs infinitely often for each fixed
+such conductor when the norm may vary. These conditions force a single class
+if and only if $M'\mid24$.
+\end{theorem}
+
+Thus one can impose $23\bmod24$, giving $3\bmod4$, $2\bmod3$,
+$7\bmod8$ and $11\bmod12$ simultaneously. Modulo $840$ the six
+possibilities combine $23\bmod24$ with $1,4\bmod5$ and
+$3,5,6\bmod7$. Section~\ref{scope} gives a hypothesis forcing
+$839\bmod840$ alone.
+
+\subsection{Comparison with previous work}
+Elkies proved infinitude over $\Q$ \cite{E87} and treated the real
+embedding hypothesis, including passage to the field of the invariant,
+in \cite{E89}. See also his distribution survey \cite{E91}.
+For the unrestricted rational count, Fouvry and Murty
+\cite[Theorem 1]{FM} obtained
+$\gg_{E,\delta}\log_3 x/(\log_4 x)^{1+\delta}$ for every $\delta>0$.
+Their Theorem 3 gives a related dichotomy for that count, with
+exponent $2-\eps$ in the subsequence bound.
+Even with the splitting restrictions, \eqref{lower} grows faster
+than any fixed power of $\log_2 x$.
+
+Wang \cite[Theorem 1.1]{W} considers a squarefree $\Delta>0$ congruent
+to $-1$ modulo eight and non-CM elliptic curves over $\Q$ with even numerator of $j$
+and type $\mathrm I_0^*$ at every odd bad prime. His alternative
+gives $\gg\log x/(\log_2 x)^3$ primes with Frobenius field
+$\Q(\sqrt{-\Delta})$ or infinitely many supersingular primes
+admitting that field in the geometric endomorphism algebra.
+His quantitative treatment of the supersingular alternative uses
+a uniform $p$-adic approximation hypothesis. In the first count
+supersingular primes can contribute only at $p\mid 6\Delta$,
+since otherwise their Frobenius field is $\Q(\sqrt{-p})$ by the supersingular trace criterion \cite{Sil}.
+David, Fu and Wang \cite[Theorem 1.1]{DFW} obtain $\gg(\log_2 x)^\eta$ for
+$0<\eta<1/2$ for places of norm at most $x$ where two elliptic
+curves have geometrically isogenous good reductions. That count
+also allows ordinary reductions. The prescribed-CM place count
+in \cite{P5} likewise allows ordinary reduction. This paper is
+independent of \cite{P5}. In particular we never estimate the
+distance to a closest singular modulus. Even a bound on that
+distance would leave open how much of a norm comes from even powers.
+
+\section{Ring-class fields and real roots}\label{cm}
+We use elementary number theory, complex uniformization, the group
+law, torsion and Weil pairing of elliptic curves. For background
+see \cite{Cox,Lang,Sil,Serre} and for classical perspectives on
+reduction and singular moduli see \cite{Deu,GZ}. We give the
+specialized CM arguments to cover conductors divisible by the
+residue characteristic.
+
+Write $K=K_1$, $d=\disc K<0$, $D=df^2=-N$,
+$\OO_f=\Z+f\OO_K$ and $A_D=\operatorname{Pic}(\OO_f)$.
+For a lattice $I$ write $j(I)=j(\C/I)$.
+\begin{lemma}\label{ring}
+The polynomial $H_D(X)=\prod_{[I]\in A_D}(X-j(I))$ is integral
+and irreducible over $K$. For a real root $z_0$ put
+$F_D=\Q(z_0)$ and $R_D=K(z_0)$. Then
+\[
+ \Gal(R_D/\Q)=A_D\rtimes\langle c\rangle,\qquad
+ cac=a^{-1},\qquad F_D=R_D^{\langle c\rangle},
+\]
+where $c$ is complex conjugation and $a\in A_D$.
+\end{lemma}
+\begin{proof}
+For a primitive positive form $[a,b,c_1]$ of discriminant $D$ take
+$\tau=(-b+i\sqrt N)/(2a)$. A multiplier $m+n\tau$ preserves
+$\Z+\Z\tau$ exactly when $a\mid nb,nc_1$, hence $a\mid n$.
+The scaled lattice $I=(a,a\tau)$ satisfies $I\bar I=a\OO_f$
+by primitivity. Conversely the primitive equation of a quadratic
+basis ratio recovers the multiplier order this way. Oriented basis
+changes give modular equivalence, and conjugation inverts classes.
+Reduction by choosing a shortest vector and centering the projection
+of the second gives $|b|\le a\le c_1$, hence $3a^2\le N$.
+This proves finiteness. The principal class is real.
+
+Recall that $j$ separates lattices up to homothety since equality of
+the invariants identifies Weierstrass coefficients up to a common
+weight-four and weight-six scaling. In $Q=e^{2\pi i\tau}$ one has
+$j=Q^{-1}+744+\cdots$ with integral coefficients. Indeed the
+normalized weight-four and weight-six lattice sums have expansions
+$E_4=1+240\sum_{m\ge1}\sigma_3(m)Q^m$ and
+$E_6=1-504\sum_{m\ge1}\sigma_5(m)Q^m$, where
+$\sigma_j(m)=\sum_{a\mid m}a^j$. These follow by summing horizontal
+rows using the third and fifth derivatives of $\pi\cot\pi z$,
+expanding the geometric series and dividing by $2\zeta(4)$ and
+$2\zeta(6)$ respectively. In $(E_4^3-E_6^2)/1728$ the nonlinear
+terms are integral and $1728\mid720a^3+1008a^5$ since
+$12\mid a^3(a^2-1)$. The series starts with $Q$ and dividing
+$E_4^3$ by it gives the asserted expansion.
+
+For $m>1$ form the monic polynomial with roots
+$j((u\tau+b)/v)$ for $uv=m$, $u,v>0$, $0\le b<v$,
+$\gcd(u,b,v)=1$. Hermite normal form lists precisely the cyclic
+index-$m$ sublattices, so the coefficients are modular invariant
+and holomorphic in the upper half-plane. Their Laurent expansions
+in $Q^{1/m}$ have coefficients in $\Z[\zeta_m]$. Translation removes
+fractional powers and cyclotomic automorphisms permute $b$, giving
+integer coefficients. Subtract integral multiples of powers of $j$
+successively to remove poles. The remainder is constant by compactness
+of the closed fundamental domain with the cusp added. This gives
+$\Phi_m(X,j)$ with $\Phi_m\in\Z[X,Y]$. For nonsquare $m$ the
+leading coefficient of $\Phi_m(Y,Y)$ is $\pm1$ since in each
+difference the pole orders $1,u/v$ differ and the product of leading
+coefficients is a rational root of unity. Write $\OO_f=\Z[\omega]$.
+For large integers $k$ the norm of $k+\omega$ is nonsquare by
+completing the square (the center is integral or half-integral).
+The quotient by $k+\omega$ is additively cyclic, as is the quotient
+of an invertible ideal since it is free of rank one over this finite
+ring by local decomposition. Thus multiplication gives a cyclic
+self-isogeny and proves integrality.
+
+Isogenies of algebraic curves here descend to $\overline\Q$ by
+their torsion kernels and the isomorphism of the quotient with the
+target. Integral $j$ gives good reduction after extension in
+characteristic $l>3$ by taking $4a^3=j$, $27b^2=1728-j$ in the
+short model with coefficients $a,b$. Maps of good models extend
+after extension of the base. Indeed properness gives extension in
+codimension one. At each remaining point translate by a section
+whose value and translated point avoid the finite exceptional set
+over the algebraic closure of the residue field. Smoothness lifts
+the section over a strict henselization. Subtraction of the two
+images extends the map locally, and uniqueness gives gluing and
+descent. The degree is preserved by constancy of the fiber degree
+of the pulled-back origin bundle. Prime-to-$l$ torsion specializes
+bijectively by finite etaleness, hence specialization on
+endomorphisms is injective.
+
+Label endomorphisms by their action on invariant differentials.
+The multiplier order therefore survives Galois conjugation, so the
+roots form a Galois-stable set. Galois over $K$ fixes the labels
+and commutes with the ideal
+action $I\mapsto\mathfrak a^{-1}I$, since the kernel consists of
+points killed by $\mathfrak a$. Thus it acts by translations on
+this regular set. Discard finitely many primes dividing $6df$,
+ramifying in the splitting field or identifying distinct invariants.
+At a remaining split $l$ choose reduction over $\mathfrak l\mid l$
+of $K$. An order element of valuation one there and zero at the conjugate
+prime factors as an endomorphism through the $\mathfrak l$-isogeny
+with residual degree prime to $l$. Its differential vanishes on
+reduction, so the degree-$l$ isogeny is purely inseparable. Its
+target has invariant $j(I)^l$ after reduction. Distinctness therefore
+identifies arithmetic Frobenius with translation by $\mathfrak l$.
+These translations generate the class group. Indeed any class has
+an integral representative avoiding the discarded primes by choosing
+a scaling element in the inverse ideal generating it locally there
+by Chinese remaindering. Extend to the maximal order, factor and
+contract away from the conductor. Inert factors are principal.
+This proves transitivity and regularity over $K$. Fixing one root
+over $K$ fixes them all, and conjugation inverts translations.
+The field and polynomial assertions follow.
+\end{proof}
+
+\begin{lemma}\label{real}
+Suppose $8\mid f$. On $s\ge1$ the functions $A(s)=j(is)$ and
+$B(s)=j((1+is)/2)$ run strictly from $1728$ to $+\infty$ and
+$-\infty$, respectively. The real roots are given once each by
+the following table, with coprime $x<y$ and $s=\sqrt{y/x}$:
+\[
+\begin{array}{c|c|c|c}
+ &xy&\text{form}&\text{root}\\ \hline
+ A&N/4 &[x,0,y]&A(s)\\
+ B&N/16 &[4x,4x,x+y]&B(s)
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+Reflection about the imaginary axis conjugates $j$. In the standard
+domain the only identifications are on the vertical sides and unit
+arc, from a tied projection or tied shortest vector. Thus the real
+locus consists of the axis and these boundaries. The map
+$\tau\mapsto1-1/\tau$ carries the initial part of branch B up to
+$s=\sqrt3$ along the arc from $i$ to $e^{\pi i/3}$.
+The square lattice has $j=1728$ by its rotation of order four.
+Injectivity along each path and the cusp expansion give the directions.
+The axis gives A. An arc form $[a,b,a]$ becomes $[2a+b,2a+b,a]$
+by replacing the first basis vector by the sum. For a vertical form
+$[a,a,c_1]$, $64\mid a(4c_1-a)$ forces $4\mid a$.
+Set $a=4x$, $y=c_1-x$. Conversely $xy$ is even and coprimality
+makes $x+y$ odd, giving primitivity. Interchange of factors uses
+$-1/\tau$ or $(\tau-1)/(2\tau-1)$, respectively, up to translation.
+The product and ordered ratio determine the pair, and equality
+is impossible.
+\end{proof}
+
+\begin{lemma}\label{genus}
+Let $\mathcal R$ be the odd prime divisors of $df$ and $8\mid f$.
+The maximal abelian subfield of $R_D$ and the maximal normal
+subfield of $F_D$ over $\Q$ are respectively
+\begin{equation}\label{fields}
+ \Q(i,\sqrt2,\sqrt r:r\in\mathcal R),\qquad
+ \Q(\sqrt2,\sqrt r:r\in\mathcal R).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take a curve with invariant $z_0$ over $F_D$. Over $R_D$ the
+differential labels show that Galois commutes with $\OO_f$ on
+$m$-torsion, free of rank one over $\OO_f/m$ by the lattice
+description and local freeness. Thus it acts by units with determinant
+their quadratic norm. The Weil pairing on a basis is a primitive
+$m$th root of unity, raised by a change of basis to its determinant,
+so this determinant is cyclotomic. Modulo eight the norm is an odd
+square, hence one. Modulo $r\in\mathcal R$ it is a nonzero square
+by the norm formula if $r\mid f$, and otherwise by the repeated
+root of the quadratic algebra modulo $r$. Hence $\zeta_8$ and
+$G_r=\sum_{a\bmod r}(\frac ar)\zeta_r^a$ are fixed.
+Conjugation multiplies $G_r$ by $(\frac{-1}r)$, and
+$|G_r|^2=r$ by writing $a=tb$ in the double sum and summing over
+$b\ne0$ (the inner sum is $r-1$ for $t=1$ and $-1$ otherwise).
+This gives all the radicals.
+
+The commutator subgroup is $A_D^2$ by inversion. A normal subgroup
+containing $c$ contains all $a^2c$, hence $A_D^2$. With a real root
+as origin the real roots count $|A_D[2]|=|A_D/A_D^2|$.
+Each row of Lemma~\ref{real} counts $2^{|\mathcal R|}$ pairs by
+allocating whole prime powers up to interchange. Thus the independent
+square classes in \eqref{fields} exhaust the available degrees.
+\end{proof}
+
+\section{The sign and the local conditions}
+Let $P(X)=c_n\prod_\sigma(X-\sigma J)$ be primitive irreducible
+with $c_n>0$, $n=[F_0:\Q]$. Put $h=|A_D|$ and
+\begin{equation}\label{norm}
+ W_f=N_{F_D/\Q}P(z_0)=(-1)^{nh}c_n^h N_{F_0/\Q}H_D(J).
+\end{equation}
+This is a nonzero integer by Lemma~\ref{ring} and non-CM.
+Include in $S_*$ the primes dividing
+$6c_n\disc(P)P(0)P(1728)$, those below bad places and those
+ramifying in $F$ or the prescribed fields. The special invariants
+are CM. We need no coprimality between $W_f$ and $c_n$.
+
+\begin{lemma}[Sign lemma]\label{sign}
+There exist $0<a<b$ and $e_0\ge0$ such that for large $t$ divisible
+by $2^{e_0}$ and every prime $at<q<bt$, the conductor $f=8tq$
+has largest prime factor $q$, $q\nmid 2dt$, and $W_f<0$.
+\end{lemma}
+\begin{proof}
+Assign each real conjugate $J_i$ to group A if $J_i>1728$ and
+group B otherwise. In group $G$ put $T_i=G^{-1}(J_i)>1$ and set
+\[
+ I_i=(2/T_i,2T_i)\ \text{in A},\qquad
+ I_i=(1/T_i,T_i)\ \text{in B}.
+\]
+Let $g(u)=\sum_i{\bf1}_{I_i}(u)\bmod2$.
+Within a group the endpoints are distinct. If all multiplicities
+were even, the two endpoint sets would coincide and be nonempty.
+They would be invariant under both $u\mapsto4/u$ and $u\mapsto1/u$,
+hence under multiplication by four, which is impossible.
+
+Let $R$ be the largest endpoint of odd multiplicity, $U$ the largest
+of all endpoints, and $R_-$ the largest endpoint below $R$ or zero
+if absent. If there are only two real conjugates in total, one in
+group A and one in group B, with $2T_A=T_B=U$, then $R=4/U$:
+the lower endpoints are $4/U$ and $1/U$. In general choose
+\[
+ \max(R_-,R/2)<\lambda<\mu<R,\qquad
+ \lambda<r=\frac{q}{2\sqrt{|d|}\,t}<\mu .
+\]
+This defines $a,b$. Then $g(r)=1$, whereas $g(u)=0$ off the
+endpoints for $u>R$. We may shrink the interval to avoid every
+endpoint divided by any positive integer at most $U/\lambda$.
+Choose $e_0$ so that
+$2^{2+v_2(d)+2e_0}\lambda>U$ and
+$2\sqrt{|d|}\,2^{e_0}\lambda>1$. Thus $q$ exceeds the odd part
+of $t$, giving the asserted prime conditions.
+
+In Lemma~\ref{real} mark the side containing $q^2$, even when it
+is smaller. The factors are $q^2v,n_G/v$ where
+$n_A=16|d|t^2$, $n_B=4|d|t^2$ and $v\mid n_G$ with
+$\gcd(v,n_G/v)=1$. Writing $u^\#=\max(u,1/u)$, the arguments
+are $(rv/2)^\#$ and $(rv)^\#$ respectively. Each branch has even
+size because $q$ is odd. For group A, roots above $J_i$ thus have
+the parity of A roots below it. For group B all A roots contribute
+evenly and we count B roots above $J_i$. Both tests become $rv\in I_i$.
+Even $v$ contains the entire two-part, so $rv>U$. Odd $v$ occur
+in identical lists. Only $v=1$ contributes odd parity, since
+$v\ge3$ implies $rv>R$. Nonreal roots and nonreal embeddings
+pair positively and $h$ is even. Equation~\eqref{norm} gives the sign.
+\end{proof}
+
+For a finite $S\supset S_*$ put
+\[
+ M(S)=8\prod_{\ell\in S,\ \ell>2}\ell,\quad m=M(S)-1,\quad
+ B_0=\operatorname{lcm}\bigl(\{|\disc K_i|\}_i\cup\{|\disc L_j|\}_j\bigr).
+\]
+Take $t$ divisible by $2^{e_0}B_0m$ and $q$ as in Lemma~\ref{sign}.
+Call this pair a row. An inert prime of $K$ outside $S$ with
+$v_p(W_f)$ odd is called a hit.
+\begin{lemma}\label{hit}
+Every row has a hit. Each hit is inert in all $K_i$, splits in all
+$L_j$, and satisfies
+\begin{equation}\label{local}
+ p\equiv7\pmod8,\qquad (r/p)=1\quad(r\in\mathcal R,\ r\ne p),
+\end{equation}
+where parentheses denote Legendre symbols.
+\end{lemma}
+\begin{proof}
+At each $\ell\in S$, $-m$ is a square locally by its residue
+modulo $\ell$ for odd $\ell$ and modulo eight at two.
+Thus $\Q(\sqrt{-m})$ differs from $K$, which ramifies somewhere
+in $S$. By \eqref{fields}, $F_D$ contains $\Q(\sqrt{-md})$,
+locally isomorphic to $K$ there. Norm transitivity makes $W_f$
+a local norm from $K$ throughout $S$.
+
+At primes dividing $d$ approximate local preimages by one
+$\beta\in K^\times$ using Chinese remaindering in a rational basis
+after clearing denominators. By continuity
+$u=W_f/N_{K/\Q}\beta$ can be made a unit congruent to one modulo
+$\ell^{v_\ell(d)}$ at each such $\ell$. The signed numerator and
+denominator are congruent modulo $|d|$. The quadratic character
+$\chi_d$ is odd and $N\beta>0$, so $\chi_d(|u|)=\operatorname{sgn}W_f$
+by multiplicative extension. Inert valuations of $N\beta$ are even,
+as are those of $W_f$ inside $S$. Consequently
+\begin{equation}\label{parity}
+ -1=\operatorname{sgn}W_f
+ =\prod_{p\notin S,\ \chi_d(p)=-1}(-1)^{v_p(W_f)}.
+\end{equation}
+Every unramified real quadratic subfield of $F_D$ at a hit must
+split there by the same norm parity. Apply this to the $L_j$,
+the nontrivial fields $\Q(\sqrt{d\disc K_i})$, and the real
+generators in \eqref{fields} away from $p$. In particular $|d|$
+is a square modulo $p$, so inertia gives $(-1/p)=-1$.
+Together with $(2/p)=1$ this proves \eqref{local}.
+\end{proof}
+
+\section{Reduction and the common Frobenius}
+\begin{lemma}\label{reduce}
+Every hit is counted by $\Pi$. For some root $j_*$ of $\bar P$
+in $\F_p$, the fixed model $e(j_*)$ below has Frobenius $\pi$
+and an endomorphism $u$ specializing $f\sqrt d$ with
+\begin{equation}\label{anti}
+ u^2=df^2,\qquad \pi^2=-p,\qquad \pi u=-u\pi .
+\end{equation}
+This includes $p\mid f$.
+\end{lemma}
+\begin{proof}
+With normalized valuations and residue degrees $f_v$ we have
+\[
+ v_p(W_f)=\sum_{\pp\mid p\text{ in }F_0}f_\pp v_\pp(H_D(J))
+ =\sum_{v\mid p\text{ in }F_D} f_v v_v(P(z_0)).
+\]
+All terms are nonnegative since $p\nmid c_n$. Choose an odd term
+in the second sum. Write $b=f_v$ and $j_*=\bar z_0$.
+Then $\bar P(j_*)=0$, $j_*\ne0,1728$. Use
+\[
+ e(z):\ y^2=x^3+3kx+2k,\qquad k=z/(1728-z).
+\]
+At $z_0$ both $k,k+1$ are units, giving good reduction.
+If there were nonzero geometric $p$-torsion, it would have rank
+one over $\F_p$ since $[p]$ has zero differential and degree $p^2$.
+Surjectivity of multiplication on geometric points would give
+a rank-one $p$-adic Tate module by successive lifting. Specialization
+would give a unital action of the quadratic field $K\otimes\Q_p$
+on a one-dimensional $\Q_p$-space, impossible. Thus the reduction
+is supersingular. The purely inseparable $[p]$ factors as the
+second relative Frobenius followed by an isomorphism, since the
+$p^2$-power subfield of a function field in one variable over
+$\overline{\F}_p$ has index $p^2$ and lies in the image.
+Hence $j_*\in\F_{p^2}\cap\F_{p^b}=\F_p$.
+
+As $p\nmid c_n$, $J$ is $p$-integral. The power basis has
+discriminant $\disc(P)/c_n^{2n-2}$, a unit at $p$. Thus
+$\Z_p[J]=\OO_{F_0}\otimes\Z_p$ by the index formula.
+The root gives a degree-one $\pp_0$ with $H_D(J)$ vanishing
+modulo $\pp_0$. Every place above has good reduction with the same
+geometric invariant. The unramified quadratic extensions at $p$
+stay quadratic at $\pp_0$ by residue degree one, and $F_0$ cannot
+contain an imaginary quadratic field.
+
+Lift arithmetic Frobenius at $v$ to the local absolute Galois group.
+It acts on $K$ by conjugation since $b$ is odd. Differential labels
+and equivariance of specialization give $\pi^bu=-u\pi^b$ on
+$e(j_*)$. This uses no unramifiedness of $F_D$.
+On the rank-two Tate module at $l\ne p$ endomorphisms act faithfully
+since nonzero maps have finite kernel. Their determinants are degrees:
+the dual isogeny identity for the Weil pairing gives
+$e_m(\alpha U,\alpha V)=e_m(U,V)^{\deg\alpha}$ for each $m=l^a$.
+Thus $\tr\alpha=1+\deg\alpha-\deg(1-\alpha)$ is integral and
+Cayley--Hamilton applies. Since $\pi^b$ is similar to its negative,
+$\pi^{2b}=-p^b$. The ratio $\xi$ of the eigenvalues of $\pi$
+is a root of unity, so $(\tr\pi)^2/p=2+\xi+\xi^{-1}$ is a
+rational algebraic integer between zero and four. Hence $p\mid\tr\pi$
+and $|\tr\pi|\le2\sqrt p<p$. This gives \eqref{anti} since $b$ is odd.
+\end{proof}
+
+\section{Height, collisions and multiplicity}
+\begin{lemma}\label{height}
+For fixed $P,d$ one has
+\begin{equation}\label{size}
+ \log|W_f|\ll f\log(2f)\sigma_{-1}(f)\ll f\log^2(2f).
+\end{equation}
+\end{lemma}
+\begin{proof}
+An invertible ideal $I$ has index $f$ in $L=\OO_K I$ by local
+principality. Scale $L$ to one of finitely many maximal-order
+representatives. Count all index-$f$ sublattices $L'$ of each.
+With shortest length $\rho$ a reduced basis gives
+$\Im\tau=f\operatorname{area}(L)/\rho^2\ge\sqrt3/2$.
+The cusp expansion gives $\log^+|P(j(\tau))|\ll f/\rho^2$.
+A vector of content $m$ can be written $(m,0)$ by changing basis.
+Among sublattices with basis $(a,0),(b,f/a)$, $0\le b<a$,
+it belongs to precisely those with $a\mid m$. Counting a shortest
+vector at least once gives
+\[
+ \sum_{L'}\rho^{-2}\le
+ \sum_{a\mid f}a\sum_{\substack{w\in aL\\0<|w|\ll_L\sqrt f}}
+ |w|^{-2}\ll_L \sigma_{-1}(f)\log(2f).
+\]
+Scale by $a$ and sum over dyadic annuli using $O_L(1+R^2)$ points
+in a disk of radius $R$. Now $\sigma_{-1}(f)\le1+\log f$.
+\end{proof}
+
+Two observations apply to geometric endomorphisms of the common model.
+First, specialization is saturated away from $p$ in the embedded
+quadratic field. If the reduction of $\alpha\in\OO_f$ is divisible
+by $l^a$ in the endomorphism ring for $l\ne p$, it kills all
+$l^a$-torsion. The same holds before reduction, so the original
+map factors through $[l^a]$, giving $\alpha/l^a\in\OO_f$.
+For any element of the embedded field in the localized endomorphism
+ring, clear denominators prime to $l$ to get an actual endomorphism
+of the form $\alpha/l^a$. This proves equality with $(\OO_f)_{(l)}$.
+Second, the rational centralizer of a nonscalar trace-zero $u$ with
+$u^2$ a nonzero scalar is $\Q+\Q u$. On the rational Tate module a
+cyclic vector makes the matrix centralizer the span of $1,u$,
+and the coefficients for a rational endomorphism $v$ are rational
+by taking $\tr v$ and $\tr(uv)$. Here $u$ is nonscalar even on
+the Tate module, by its trace and nonzero square.
+
+\begin{lemma}\label{collision}
+If distinct conductors $f,f'$ give a hit at the same $p,j_*$, then
+\begin{equation}\label{strict}
+ p<|d|ff'.
+\end{equation}
+In particular among $n+1$ rows of distinct conductors hit by $p$
+some pair satisfies \eqref{strict}.
+\end{lemma}
+\begin{proof}
+For $p\mid ff'$ use $p\le\max(f,f')$. Otherwise the embedded fields
+are distinct by saturation, since the orders differ away from $p$
+and are invariant under conjugation. Thus the images $u,v$ of
+$f\sqrt d,f'\sqrt d$ do not commute. Put $C=|d|ff'$.
+For trace-zero matrices polarization of Cayley--Hamilton gives
+$uv+vu=\tr(uv)=z$. The commutator $w=uv-vu$ has trace zero and
+$w^2=z^2-4C^2$, so $0<\deg w=(2C-z)(2C+z)$. Its differential
+vanishes and $p\mid\deg w$. Both $u/2$ and $v/2$ come from the
+original orders, hence $4\mid z$. The two integers $(2C\pm z)/4$
+are positive, sum to $C$, and one is divisible by the odd prime $p$.
+This proves strictness. There are at most $n$ choices of $j_*$.
+\end{proof}
+
+\begin{lemma}[Multiplicity at one prime]\label{mult}
+Fix $t$, $B=8t$, and a nonempty finite collection of row primes
+with $Z=\max q$. For any $p$ the number of hits among them is
+\begin{equation}\label{count}
+ \ll_{P,d}1+\tau(d^2B^4)\left(Z/\sqrt p+\sqrt Z\right),
+\end{equation}
+where $\tau$ counts positive divisors. In a batch with $t\asymp Y$
+we can use the upper cutoff $Z=bt\ll Y$ by monotonicity.
+\end{lemma}
+\begin{proof}
+Set aside $q=p$, at most one row. Group hits by $j_*$ as in
+Lemma~\ref{reduce}. In a nonempty group fix $q_0,u_0$.
+For $q\ne q_0$ the product $\beta=uu_0$ commutes with $\pi$
+by \eqref{anti}, hence lies in $k_p=\Q(\sqrt{-p})$.
+Integral trace and degree give
+\[
+ \beta\in\OO_{k_p},\qquad N\beta=d^2B^4q_0^2q^2 .
+\]
+The intersection with the endomorphism ring contains $\Z[\pi]$,
+of index two in $\OO_{k_p}$ since $p\equiv7\bmod8$.
+If $(q)$ divides $(\beta)$, then $2\beta/q\in\Z[\pi]$, so $\beta$
+kills $e[q]$ since $q$ is odd. But $q\nmid dBq_0$ and $u_0$ acts
+invertibly there. Thus $u$ kills $e[q]$, forcing
+$B\sqrt d\in\OO_{Bq}$ by saturation. Its second coordinate in
+$1,(d+\sqrt d)/2$ is $2B$, a contradiction.
+
+Only $p$ ramifies in $k_p$. Thus $q$ splits and
+$(\beta)=\mathfrak b\mathfrak q^2$, $N\mathfrak q=q$,
+$N\mathfrak b=d^2B^4q_0^2$. There are at most $3\tau(d^2B^4)$
+choices for $\mathfrak b$, since each prime power of exponent $a$
+in an ideal norm gives at most $a+1$ allocations.
+The class group has no nontrivial two-torsion. Indeed if
+$[\mathfrak a]^2=1$, then $\bar{\mathfrak a}=\gamma\mathfrak a$
+with $N\gamma=1$. Write $\gamma=\delta/\bar\delta$ with
+$\delta=1+\gamma$ unless $\gamma=-1$, when $\delta=\sqrt{-p}$.
+Then $\delta\mathfrak a$ is invariant under conjugation. Paired
+split factors and inert factors are principal, as is the unique
+ramified prime $(\sqrt{-p})$. This proves the assertion.
+Thus each $\mathfrak b$ determines at most one class of $\mathfrak q$.
+
+Choose an integral ideal $I$ of the inverse class. From
+$\mathfrak q I=(\gamma)$ we get $\gamma\in I$ and $q=N\gamma/NI$.
+On a basis of $I$ this is an integral positive form since
+$(\gamma)\subset I$ and its discriminant is $-p$ by scaling the
+lattice area by $NI$ and dividing the form by $NI$.
+Reduce to $[A,C,D']$, $|C|\le A\le D'$. Then
+\[
+ Q(x,y)\ge(Ax^2+D'y^2)/2,\qquad 4AD'=p+C^2 .
+\]
+The number of points with $Q\le Z$ is
+$O((1+\sqrt{Z/A})(1+\sqrt{Z/D'}))=O(1+\sqrt Z+Z/\sqrt p)$.
+Multiplying by the ideal and root counts and restoring the omitted
+rows gives \eqref{count}, even for $p\mid t$.
+\end{proof}
+
+\section{Excluding small primes}\label{sieve}
+The following argument uses elementary versions of the large sieve
+and smoothing techniques discussed in \cite{MV,IK}. Its unconditional
+part requires no zero-free region or estimate for exceptional zeros.
+
+\begin{lemma}\label{exclude}
+There are absolute $0<\delta<1/16$ and $C>0$ such that for all
+large $s$ and every set $\mathcal P$ of at most $e^{\delta s}$
+primes $p\le e^s$, $p\equiv7\bmod8$, there is a positive integer
+$D_0$ with
+\begin{equation}\label{budget}
+ \log D_0\le Cs(\log s)^2,\qquad \log\tau(D_0^4)\le s/8
+\end{equation}
+such that each $p\in\mathcal P$ has $(r/p)=-1$ for some odd prime
+$r\mid D_0$.
+\end{lemma}
+\begin{proof}
+We use $\pi(X)\asymp X/\log X$ for the ordinary prime count.
+Indeed the product of primes in $(n,2n]$ divides $\binom{2n}n\le4^n$.
+Summing logarithms dyadically and separating primes below $\sqrt X$
+gives the upper bound. Each prime contributes at most $2n$ to the
+binomial coefficient since each floor difference is at most one.
+Now use $\binom{2n}n\ge4^n/(2n+1)$ for the lower bound.
+In particular $[X,C_0 X]$ contains $\gg X/\log X$ primes for
+a large absolute $C_0$.
+
+Let $P_0=e^s$, $R=e^u$, $A\log s\le u\le s$ with $A$ a large
+constant. Let $m_R$ count odd primes up to $R$.
+Among odd primes $p\le P_0$ we claim
+\begin{equation}\label{bad}
+ \#\left\{p:\left|\sum_{2<r\le R,\ r\ {\rm prime}}(r/p)\right|
+ >m_R/2\right\}\le\exp(C_2s\log s/u)
+\end{equation}
+with absolute $C_2$ independent of $A$. Take $k=\lceil3s/u\rceil$.
+The $k$th power of the sum is $\sum_{h\le R^k}a_h(h/p)$ with
+$\sum a_h=m_R^k$, $0\le a_h\le k!$ by unique factorization.
+Writing $e(x)=\exp(2\pi ix)$, the Gauss sum computation in
+Lemma~\ref{genus}, with the substitution $j\mapsto jh$ for
+$p\nmid h$ and zero sum otherwise, gives by Cauchy
+\[
+ \left|\sum_h a_h(h/p)\right|^2
+ \le\sum_{j=1}^{p-1}\left|\sum_h a_he(jh/p)\right|^2.
+\]
+All fractions $j/p$ are separated on the circle by at least
+$P_0^{-2}$. For the matrix $e(\alpha h)$ with these rows and
+$1\le h\le\lfloor R^k\rfloor$, the row Gram matrix has diagonal
+$\lfloor R^k\rfloor$ and off-diagonal entries bounded by
+$1/(2\|\alpha-\beta\|)$ by geometric summation, with distance
+to the nearest integer. Ordering in both directions gives absolute
+row sums at most $R^k+O(P_0^2\log P_0)$. This bounds the squared
+operator norm by $2|xy|\le |x|^2+|y|^2$. Since $R^k\ge P_0^3$,
+the exceptional count is
+\[
+ \ll R^k k!m_R^k/(m_R/2)^{2k}\le (C_3ku)^k
+\]
+for a suitable constant. Now $ku\le4s$, proving \eqref{bad}.
+
+Double $u_0=A\log s$ successively until $u_J\in[s/2,s]$.
+At level $j$ sample odd primes up to $\exp(u_j)$ uniformly with
+replacement. A nonexceptional $p$ has probability at least $1/5$
+of a nonresidue per draw since at most one symbol vanishes.
+For at most $N$ such targets, $\lceil6\log(2N)\rceil$ draws
+leave fewer than one uncovered in expectation. Choose a successful
+sample for the remaining nonexceptional targets at each level.
+Use $N=e^{\delta s}$ initially and
+$N=\exp(C_2s\log s/u_{j-1})$ subsequently by \eqref{bad}.
+The total number of factors is at most
+\[
+ 6\delta s+12C_2s/A+O(\log s).
+\]
+The initial logarithmic cost is $O_A(s\log s)$ and each later
+level costs $O(s\log s)$. Each factor multiplies the divisor count
+of the fourth power by at most five. Choose $\delta$ small and
+then $A$ large to keep its logarithm at most $s/16$.
+
+At most $s^{2C_2}$ targets remain. Sample $H=\lceil C_4\log s\rceil$
+independent uniform integers up to $X=\lceil e^{2s}\rceil$.
+Complete periods give probability at least $1/3$ of a nonresidue
+for each target. For large fixed $C_4$ the failure probability is
+at most $s^{2C_2}(2/3)^H=o(1)$. Also
+$\sum_{h\le X}\tau(h)\le X(1+\log X)$ by summing over divisors.
+The probability that any sample has $\tau(h)>s^3$ is
+$O(H/s^2)$. Hence both requirements hold simultaneously for some
+sample. Append these factors to the product $D_0$ of the earlier
+samples. Submultiplicativity gives extra logarithmic divisor cost
+at most $12H\log s$ and extra logarithmic size $O(s\log s)$.
+Every sampled nonresidue has an odd prime nonresidue factor since
+$(2/p)=1$. This proves \eqref{budget}.
+\end{proof}
+
+\begin{lemma}\label{grh}
+Under the hypothesis of Theorem~\ref{B}(i), the first cost in
+\eqref{budget} can be replaced by $Cs\log s$.
+\end{lemma}
+\begin{proof}
+For $\chi=(\cdot/p)$ periodic cancellation and partial summation
+continue $L(z,\chi)$ analytically to $\Re z>0$ with
+$|L(z,\chi)|\ll p(1+|z|)$ for $\Re z\ge3/5$.
+Take an analytic logarithm in the disk of radius $7/5$ centered
+at $2+it$, possible by hypothesis. At the center the Euler product
+gives a bounded logarithm. Subtract its value to obtain $g$ with
+$\Re g\le M=O(\log(p(2+|t|)))$, $M>0$.
+Schwarz's lemma applied to $g/(2M-g)$ gives $|g|\ll M$ within
+radius $4/3$. Cauchy's estimate thus gives
+$|L'/L|\ll\log(p(2+|t|))$ on $3/4\le\Re z\le2$ at height $t$.
+
+Set $R=s^8$, $w(v)=\max(1-v,0)$ and let $\Lambda$ equal $\log r$
+on powers of primes $r$ and zero elsewhere. Then
+\begin{equation}\label{mellin}
+ \sum_{m\le R}\Lambda(m)\chi(m)w(m/R)
+ =\frac1{2\pi i}\int_{(2)}-\frac{L'}L(z,\chi)
+ \frac{R^z\,dz}{z(z+1)}
+ \ll R^{3/4}\log(2p).
+\end{equation}
+Expand absolutely and close each integral left for $m<R$, right
+for $m>R$. Residues at zero and $-1$ give the weight, with equality
+at the endpoint by continuity. Shift to $3/4$ using the logarithmic
+bound. There are no poles in this strip, and the horizontal integrals
+at heights $\pm H$ are $O(R^2\log(pH)/H^2)$ for $H\ge2$.
+Higher powers weigh $O(\sqrt R\log^2 R)$.
+Odd primes weigh $\gg R$ by the interval $[R/(2C_0),R/2]$
+used in Lemma~\ref{exclude}. Since $p\le e^s$, \eqref{mellin}
+is $o(R)$ uniformly. Removing the possible prime $p$ costs at most
+$\log R$. Sampling odd primes with weights $(\log r)w(r/R)$
+therefore gives probability at least $1/3$ of each required
+nonresidue. With $\lceil4\delta s+4\rceil$ draws the expected
+number missed is below one. Shrink $\delta$ if necessary to keep
+the divisor cost at most $s/8$. Each draw costs at most $8\log s$
+in logarithmic size.
+\end{proof}
+
+\section{Counting distinct primes}\label{batches}
+\begin{lemma}\label{batch}
+Let $T$ be a multiple of $2^{e_0}B_0(M(S)-1)$ and $Y\ge T$
+large. A single $t=T2^i3^j\asymp Y$ with $i,j\ge0$ and $j$
+bounded supports $\gg Y/\log Y$ rows with $q\asymp Y$.
+If $Y/T\to\infty$, allowing all multiples of $T$ gives
+$\gg Y^2/(T\log Y)$ rows at this scale. Constants are independent
+of $S,T$.
+\end{lemma}
+\begin{proof}
+Partition $[X,C_0X]$ into a fixed number of intervals of endpoint
+ratio at most $\eta$, $1<\eta<b/a$. By Lemma~\ref{exclude}'s
+elementary prime estimate some $[Q_1,Q_2]$ contains $\gg X/\log X$
+primes. The interval $(Q_2/b,Q_1/a)$ has logarithmic length at
+least $\log(b/(a\eta))>0$. Finitely many $j\log3$ modulo $\log2$
+with $j\ge0$ form a net with smaller gaps: the ratio is irrational,
+so pigeonholing multiples gives a nonzero step arbitrarily close
+to zero in one direction, and its multiples traverse the circle.
+Hence some $T2^i3^j$ lies inside. Taking $X$ a sufficiently large
+fixed multiple of $Y$ ensures $i\ge0$. For the second claim use each
+prime in $[Y,C_0Y]$ with all multiples in $(q/b,q/a)$.
+All conductors are distinct since $q$ is recoverable as the largest
+prime factor by Lemma~\ref{sign}.
+\end{proof}
+
+\subsection{The classical collision dichotomy}
+By Lemmas~\ref{batch}, \ref{hit} and \ref{reduce} one can exclude
+any finite set, so the successful primes outside $S_*$ form an
+infinite increasing sequence $p_i$. Here and below a successful
+prime satisfies the counting conditions, including any additional
+restrictions imposed throughout the argument. Write $M_0=M(S_*)$,
+$M_i=M_0p_1\cdots p_i$. Fix $A>1$ and apply the second batch with
+$S=S_*\cup\{p_1,\ldots,p_i\}$, $T=2^{e_0}B_0(M_i-1)$ and $Y=M_i^A$.
+Choose one hit per row. By \eqref{size} all are at most
+\begin{equation}\label{scale}
+ X(Y)=\exp(C_5Y^2\log^2 Y)
+\end{equation}
+for large enough fixed $C_5$. If infinitely many batches have
+multiplicities at most $n$, then along them
+$\Pi(X(Y))\gg Y^{2-1/A}/\log Y$. Otherwise Lemma~\ref{collision}
+eventually gives $p_{i+1}\ll Y^4$ since every hit exceeds $p_i$.
+Thus $\log M_{i+1}\le(4A+1)\log M_i+O(1)$, and for
+$p_i\le x<p_{i+1}$ one has $\log_2 x\le i\log(4A+1)+O_A(1)$.
+If this all-$x$ conclusion fails, the first case must hold for
+every $A$, giving \eqref{sequence} by choosing $1/(2A)<\eps$.
+
+\subsection{Uniform bounds}
+Put $T_*=2^{e_0}B_0(M_0-1)$. We allow any fixed multiple in its
+place. We count only successful primes outside $S_*$ from now on.
+For $Y$ large take
+\[
+ s=\kappa\frac{\log Y}{(\log_2Y)^2}
+ \quad\text{or, under quadratic GRH,}\quad
+ s=\kappa\frac{\log Y}{\log_2Y}.
+\]
+Suppose $z\ge e^s$ and $\Pi(z)<e^{\delta s}$. Apply
+Lemma~\ref{exclude} or \ref{grh} to all successful primes at most
+$e^s$ congruent to seven modulo eight. For sufficiently small
+absolute $\kappa>0$ the resulting $T=T_*D_0$ is at most $Y$,
+since $\log s\le\log_2Y$ and $\log T_*$ is fixed.
+Take the first batch of Lemma~\ref{batch}. By \eqref{local}
+no hit can be at most $e^s$. Also
+\[
+ \tau(d^2(8t)^4)\ll_{d,T_*}(1+\log Y)e^{s/8}
+\]
+since $i=O(\log Y)$ and $j$ is bounded. Summing \eqref{count}
+over successful primes up to $z$, the number of rows hit by such
+primes is at most a constant times
+\begin{equation}\label{few}
+ e^{\delta s}\left[1+(1+\log Y)e^{s/8}
+ (Ye^{-s/2}+\sqrt Y)\right]=o(Y/\log Y).
+\end{equation}
+Indeed $\log_2Y=o(s)$, $s=o(\log Y)$ and $\delta<1/16$.
+All estimates are uniform for bounded changes of scale.
+
+\begin{proof}[Proof of Theorem~\ref{A} and Theorem~\ref{B}(i)]
+Take $z=x$ and $Y=(\log x)^{1/3}$. Then $e^s<x$ and
+$X(Y)\le x$ eventually. Every row has a hit at most $x$ by
+\eqref{size}, contradicting \eqref{few}. Thus $\Pi(x)\ge e^{\delta s}$.
+Using $\log Y=(\log_2x)/3$ gives the stated absolute constants.
+\end{proof}
+
+\begin{proof}[Proof of the sharper dichotomy in Theorem~\ref{B}(ii)]
+Fix $0<\eps<1$. Use the unconditional $s$ with $\kappa=\kappa_\eps$
+small enough for $T\le Y^{\eps/2}$. Put $z=C_6Y^4$, where $C_6$
+exceeds the uniform collision constant for the batches below.
+If eventually $\Pi(z)\ge e^{\delta s}$, then \eqref{strong} holds
+since $\log Y=(\log z-\log C_6)/4$, $\log_2Y\sim\log_2 z$
+and $z$ ranges over all sufficiently large reals.
+
+Otherwise take arbitrarily large exceptional $Y$ and the same
+exclusion product as above. For each prime
+$l\in[Y/T,C_0Y/T]$ apply the first batch with base $Tl$ and
+scale $C_0Y$. Both adjusting exponents are now bounded and $l>3$
+is recoverable from $t/T$. Its extra divisor cost is a factor
+at most five, so \eqref{few} holds uniformly for each $l$.
+There are $\gg Y/(T\log Y)$ choices. Thus
+$\gg Y^{2-\eps/2}/(\log Y)^2$ distinct rows have only hits above
+$z$. All have $f\ll Y^2$, with constants independent of $T,l,Y$,
+justifying the choice of $C_6$ by \eqref{strict}. Each such hit
+occurs at most $n$ times. Increase $C_5$ in \eqref{scale} to cover
+the fixed scale change. Thus
+\[
+ \frac{\Pi(X(Y))}{(\log X(Y))^{1-\eps}}
+ \gg \frac{Y^{3\eps/2}}{(\log Y)^{4-2\eps}}\longrightarrow\infty .
+\]
+\end{proof}
+
+\section{The exact congruence range}\label{scope}
+\begin{proof}[Proof of Theorem~\ref{C}]
+First add the primes of $M'$ to $S_*$ and recompute $M_0$.
+Then multiply $T_*$ by
+$\prod_{r\mid M',\,r>2,\ r\ {\rm prime}}r$.
+Equivalently one can adjoin the corresponding $\Q(\sqrt r)$
+to the list of real quadratic fields before forming $B_0$.
+Exclusion alone would give $M_0-1\equiv-1\bmod r$.
+For varying exclusion sets use the same extra factor in $T$.
+Throughout Section~\ref{batches} count only primes satisfying the
+additional congruence, including in the sequence $p_i$.
+
+By \eqref{local} and quadratic reciprocity $(-p/r)=1$ at each
+odd prime dividing $M'$. Odd unit squares lift by the invertible
+derivative, and at two $-p\equiv1\bmod8$ suffices: at level
+$2^a$, $a\ge3$, adding $2^{a-1}$ to an odd root toggles the next
+bit of its square. Chinese remaindering gives $p\bmod M'\in-C^2$,
+including when $p\mid f$. This proves the lower bounds with the
+extra condition.
+
+For exactness fix a row and allow arbitrary norms from $F_D$.
+For any number field $B$ the valuations of norms from
+$B\otimes\Q_p$ form $\gcd_{v\mid p}(f_v)\Z$ since uniformizers
+contribute $f_v$ and units contribute zero. An odd residue degree
+therefore suffices, also globally by prescribing order one there
+and zero at the other places by Chinese remaindering.
+Away from ramification in $R_D$, Frobenius at an inert prime
+of $K$ is a reflection $ac$. On the embeddings of $F_D$, indexed
+by $A_D$, it acts by $x\mapsto ax^{-1}$. Residue degrees are cycle
+lengths, so an odd cycle is a fixed point, equivalent to $a\in A_D^2$.
+By Lemma~\ref{genus} this says precisely that Frobenius acts like
+$c$ on the first field of \eqref{fields}.
+
+Given any class in $-C^2$, extend it to a unit class modulo
+$\operatorname{lcm}(M',8\prod_{r\in\mathcal R}r)$ by taking
+$-1$ on missing components and lifting to $-1$ modulo eight if
+needed. Reciprocity gives exactly the action of $c$ on
+\eqref{fields}. Infinitely many primes occupy this class by the
+argument below, so finite exclusions do not matter. One may even
+require a negative norm and local square classes one at the fixed
+excluded primes. Approximate one there and prescribe the valuations
+above $p$ as before. In the resulting ideal coset choose one real
+embedding negative and all other real embeddings positive. This
+is possible since a full lattice has bounded fundamental domain
+and the open sign region contains arbitrarily large balls.
+This argument does not assert divisibility of the specific $W_f$.
+
+For completeness, for modulus $m$ the nonprincipal Dirichlet
+$L$-functions are analytic on $\Re z>0$ by periodic cancellation.
+The principal one has only a simple pole at one there by subtracting
+$z/(z-1)$ from $z\int_1^\infty\lfloor t\rfloor t^{-z-1}dt$
+and removing the finitely many Euler factors. If any nonprincipal
+factor vanished at one, the product over all characters would be
+analytic throughout this half-plane. Its Euler factor for $r\nmid m$
+is $(1-r^{-kz})^{-\varphi(m)/k}$ for $k$ the order of $r\bmod m$
+by character orthogonality. Coefficients are nonnegative and those
+at $a^{\varphi(m)}$ for $(a,m)=1$ are at least one.
+The Taylor series about two has radius at least two. Evaluating
+to the left and interchanging nonnegative terms in the differentiated
+Dirichlet series forces convergence at every positive real argument,
+contradicting harmonic divergence at $1/\varphi(m)$.
+Thus as $\sigma\downarrow1$ nonprincipal Euler logarithms stay
+bounded by continuity, and higher prime powers contribute $O_m(1)$.
+Character orthogonality yields for each unit class $a$
+\[
+ \sum_{p\equiv a\bmod m}p^{-\sigma}
+ =\varphi(m)^{-1}\log(1/(\sigma-1))+O_m(1).
+\]
+Finally $C^2=1$ precisely for $M'\mid24$: the polynomial
+$X^2-1$ has at most two roots modulo an odd prime, $4\not\equiv1$
+modulo nine, and $9\not\equiv1$ modulo sixteen. Conversely every
+unit squares to one modulo three and eight.
+\end{proof}
+
+\begin{corollary}\label{extra}
+If $F_0$ contains $\Q(\zeta_{4M'})^+$, all the bounds hold with
+$p\equiv-1\bmod M'$, in particular $839\bmod840$ for $M'=840$
+under this hypothesis.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{C} with modulus $4M'$, excluding ramified primes.
+A degree-one prime restricts to degree one in any totally real
+Galois subfield of $F_0$, forcing complete splitting outside
+ramification. In the stated field this gives $\pm1\bmod4M'$.
+The positive sign is impossible since $p\equiv-1\bmod4$.
+\end{proof}
+Special torsion can also add restrictions. For an elliptic
+curve over $\Q$ with a rational point of order $m$, good reduction
+away from $m$ preserves its order. At a hit the reduced curve
+is a quadratic twist of $e(j_*)$ since $j_*\ne0,1728$.
+The twist changes Frobenius by a sign under geometric identification,
+so \eqref{anti} gives trace zero and $m\mid p+1$.
+These restrictions use information beyond the norm and inertia.
+
+\appendix
+\section{Finite verification}\label{checks}
+The supplementary verification scripts use only the Python standard
+library. One example takes $\theta=\sqrt2$ and
+$J=(-646+900\theta)/3$. Its trace is nonintegral, excluding CM.
+At $(839,\theta-810)$ one has $810^2\equiv2$ and $J\equiv34$
+modulo $839$. The model of Lemma~\ref{reduce} has $840$ points
+by summing $1+(\frac{x^3+3kx+2k}{839})$ and adding the origin.
+For $d=-3$ the conductors $40,56$ both give negative norms of
+valuation one there. Thus $839$ is also an individual example
+of the congruence in Corollary~\ref{extra} without requiring its
+field hypothesis.
+
+\subsection{A genuine tie}
+Take $c=\sqrt2/654$ and $E':y^2=(x-1)(x^2-c^2)$. The quotients
+by the points $(\pm c,0)$ have conjugate invariants $J(c),J(-c)$,
+where
+\[
+ J(c)=\frac{16(1-30c+33c^2)^3}{2c(c-1)(1+c)^4}.
+\]
+Indeed translation at $c$ gives $y^2=x^3+ax^2+bx$ with
+$a=3c-1$, $b=2c(c-1)$. Substitution of
+$X=x+a+b/x$, $Y=y(1-b/x^2)$ gives a degree-two map with
+the indicated kernel to $Y^2=X^3-2aX^2+(a^2-4b)X$.
+Its invariant is $16(a^2+12b)^3/(b(a^2-4b)^2)$.
+The same formula at the root one of $y^2=x^3-x$ gives
+$287496$ with $a=3,b=2$. The square lattice has three quotients
+by half periods with parameters $2i,i/2,(1+i)/2$, the last
+equivalent to $i$. Thus $A(2)=287496$.
+
+Direct substitution gives
+\[
+ j(E')=\frac{64(1+3c^2)^3}{c^2(1-c^2)^2}>A(2),\qquad
+ -4000<J(c)<-2000,\quad 4000<J(-c)<5000.
+\]
+The trace $J(c)+J(-c)$ is nonintegral by the displayed formula,
+excluding CM. Write $j(E')=A(s)$ with $s>2$. Adjoining one of
+the three half periods of $\langle1,is\rangle$ and rescaling gives
+$A(2s),A(s/2),B(s)$. Since $A(2s)>A(2)$ the two conjugates are
+$A(s/2)$ and $B(s)$. Their upper endpoints therefore agree exactly.
+Adding $839/10^{60}$ to each separates the endpoints in opposite
+directions by monotonicity while preserving reduction at $839$.
+
+\subsection{Computational scope}
+The first computation encloses singular moduli by integer interval
+arithmetic and checks signs, valuations and reductions for seven
+examples, including equal and nearly equal upper endpoints.
+The second reconstructs modular polynomials from Laurent series,
+tests reduction at conductor primes and checks ideal counts,
+reduced forms, endpoint parity and finite exclusion products.
+It compares local conditions with negative squares for all moduli
+through $1024$. These tests illustrate the proofs and supply no
+asymptotic input.
+
+\begin{thebibliography}{99}
+\bibitem{Cox} D. A. Cox, \emph{Primes of the Form $x^2+ny^2$:
+Fermat, Class Field Theory, and Complex Multiplication},
+second ed., Wiley, 2013.
+\bibitem{DFW} C. David, Y. Fu and T. Wang,
+\emph{Lower bound for primes of isogenous reduction of elliptic curves},
+\href{https://arxiv.org/abs/2612.09208v1}{arXiv:2612.09208v1} (2026).
+\bibitem{Deu} M. Deuring, \emph{Die Typen der Multiplikatorenringe
+elliptischer Funktionenk\"orper}, Abh. Math. Sem. Univ. Hamburg
+\textbf{14} (1941), 197--272.
+\bibitem{E87} N. D. Elkies, \emph{The existence of infinitely many
+supersingular primes for every elliptic curve over $\Q$},
+Invent. Math. \textbf{89} (1987), 561--567.
+\bibitem{E89} N. D. Elkies, \emph{Supersingular primes for elliptic
+curves over real number fields}, Compositio Math. \textbf{72}
+(1989), 165--172.
+\bibitem{E91} N. D. Elkies, \emph{Distribution of supersingular primes},
+Ast\'erisque \textbf{198--200} (1991), 127--132.
+\bibitem{FM} E. Fouvry and M. R. Murty, \emph{On the distribution
+of supersingular primes}, Canad. J. Math. \textbf{48} (1996), 81--104.
+\bibitem{GZ} B. H. Gross and D. B. Zagier, \emph{On singular moduli},
+J. Reine Angew. Math. \textbf{355} (1985), 191--220.
+\bibitem{IK} H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory},
+Amer. Math. Soc. Colloq. Publ. \textbf{53}, 2004.
+\bibitem{Lang} S. Lang, \emph{Elliptic Functions}, second ed.,
+Springer, 1987.
+\bibitem{MV} H. L. Montgomery and R. C. Vaughan,
+\emph{Multiplicative Number Theory I: Classical Theory},
+Cambridge University Press, 2007.
+\bibitem{P5} omoriray, \emph{Uniform $p$-adic Separation of Singular
+Moduli, Truncated Orbit Averages, and Lower Bounds for Primes with
+Prescribed CM in Reduction}, Zenodo preprint, version 2.0.0 (2026), concept DOI
+\href{https://doi.org/10.5281/zenodo.25656611}{10.5281/\allowbreak zenodo.25656611}.
+\bibitem{Serre} J.-P. Serre, \emph{Propri\'et\'es galoisiennes des
+points d'ordre fini des courbes elliptiques}, Invent. Math.
+\textbf{15} (1972), 259--331.
+\bibitem{Sil} J. H. Silverman, \emph{The Arithmetic of Elliptic Curves},
+second ed., Springer, 2009.
+\bibitem{W} T. Wang, \emph{Prescribed complex multiplication in reductions
+of elliptic curves}, \href{https://arxiv.org/abs/2608.17639v2}{arXiv:2608.17639v2}
+(2026).
+\end{thebibliography}
+\end{document}
