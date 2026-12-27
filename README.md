@@ -2,45 +2,60 @@
 
 [Standalone PDF](paper/main.pdf) | [Submission PDF](paper/tlms-submission.pdf)
 
-Paper 6, version 2.0.0, December 27, 2026.
+Paper 6, version 3.0.0, December 28, 2026.
 
 **Sole responsible author** omoriray
 
 ## Results
 
-Let E be a geometrically non-CM elliptic curve over a number field. Assume
-its j-invariant has a real conjugate. We count rational primes admitting a
-degree-one place of Q(j) above which every place of the base field gives
-good supersingular reduction. We impose simultaneous inertia in a nonempty
-finite family of imaginary quadratic fields and splitting in any finite
-family of real quadratic fields.
+Let $E/F$ be a geometrically non-CM elliptic curve over a number field.
+For Theorems A-C, assume that $j_E$ has a real conjugate. Write $\Pi(x)$
+for the number of distinct unramified rational primes $p\le x$ admitting
+a degree-one place of $\mathbb Q(j_E)$ above which every place of $F$
+gives good supersingular reduction. We prescribe inertia in imaginary
+quadratic fields and splitting in real quadratic fields. Either list may
+be empty. Subscripts on $\log$ denote iterated natural logarithms.
 
-- Theorem A gives at least exp(c log_2 x / (log_3 x)^2) primes up to x
-  for all sufficiently large x. Subscripts denote iterated logarithms.
-- Theorem B removes a factor of log_3 x under quadratic Dirichlet GRH
-  and gives two unconditional dichotomies. In the sharper one, for each
-  0 < eps < 1 the count is at least exp(c_eps log x / (log_2 x)^2)
-  for all large x or at least (log x)^(1-eps) for arbitrarily large x.
-- Theorem C preserves these bounds for the union of negative unit square
-  classes modulo any fixed modulus. Modulo 840 there are six such classes
-  including 839. Exactness concerns arbitrary norms and inertia alone.
-  No separate bound is asserted for each of the six classes.
+- **Theorem A** gives $\Pi(x)\ge\exp(c\log_2 x/(\log_3 x)^2)$ for all
+  sufficiently large $x$. For fixed $E/F$ the lists and exclusions may
+  vary with $x$ provided $\log(2R)\le c\log_2 x/\log_3 x$, where $R$
+  is the product of distinct odd primes ramified in the prescribed
+  fields or explicitly excluded.
+- **Theorem B** varies two primes in the fundamental discriminant
+  $-8\ell q$. For fixed data, along an unbounded sequence of cutoffs,
+  $\Pi(x)\ge (\log x)^2\exp(-C\log_3 x\log_4 x)$. This raises the
+  subsequence exponent from $1-\varepsilon$ to $2-\varepsilon$ for
+  every $\varepsilon>0$. A separate alternative compares the counts at
+  $Y^6$ and $\exp(Y^{1+\varepsilon})$ for each sufficiently large $Y$
+  and fixed $0<\varepsilon<1$.
+- **Theorem C** preserves these bounds for the union of negative unit
+  square classes modulo any fixed modulus. Inertia and odd valuation of
+  an arbitrary norm give exactly this range. Modulo 840 the bound covers
+  six classes together, including 839. A separate field hypothesis
+  suffices to force 839 alone.
+- **Theorem D** gives the bound of Theorem A for non-CM endpoints on
+  the level-two Fricke quotient. The algebraic parameter $s_0$ must have
+  at least one real conjugate, with every real conjugate in $(-128,128)$.
+  Good supersingular reduction holds at every place above a qualifying
+  degree-one place of $\mathbb Q(s_0)$, hence at every place above $p$
+  for rational $s_0$. The primes are inert in $\mathbb Q(\sqrt{-2})$.
+  For any fixed finite list of primes $r$ congruent to 1 or 7 modulo 8,
+  one can also require splitting in $\mathbb Q(\sqrt r)$ or
+  $\mathbb Q(\sqrt{2r})$, respectively.
 
-- Theorem D treats non-CM degree-two Q-curves with rational Fricke
-  parameter in (-128,128). It gives the same all-x rates for primes
-  inert in Q(sqrt(-2)) with good supersingular reduction at every
-  place above them. For any fixed finite list of primes r congruent
-  to 1 or 7 modulo 8 it imposes splitting in Q(sqrt(r)) or Q(sqrt(2r)),
-  respectively. There is no degree-one requirement. The proof uses
-  Hecke zero-density and zero-free estimates. The conditional improvement
-  includes quadratic twists modulo 8 in its GRH assumption.
+The proofs are unconditional. Section 9 derives the moving-arc estimate
+over $\mathbb Q(\sqrt 2)$. For both counts with fixed data it also gives
+a finite test for a possible obstruction to replacing $(\log_3 x)^2$
+by $\log_3 x$ in the bound for all sufficiently large $x$.
 
-The multiplicity estimate now charges at most a factor of two per
-distinct odd prime in the variable part of the conductor.
-The proofs are independent of Paper 5. As described in Section 1.1,
-OpenAI Codex assisted with English exposition, internal review of proofs
-and references, revisions and computational verification. The finite
-computations illustrate specific steps of the proofs.
+## Methodology and AI assistance
+
+omoriray directed the project and is solely responsible for the paper.
+As detailed in Section 1.1, OpenAI Codex assisted with mathematical
+arguments, internal review, reference checks, writing, revision and
+computational verification. The scripts test finite examples, including
+the two-prime discriminant at $p=919$ and the two degree-one places
+at $p=47$ for $s_0=100\sqrt 2/3$. They supply no asymptotic estimates.
 
 ## Reproduce
 

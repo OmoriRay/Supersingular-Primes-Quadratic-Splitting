@@ -44,14 +44,14 @@ ONE = (SCALE, 0, 0)
 
 
 def exp_ball(z):
-    w = divide(z, 2048)
+    w = divide(z, 4096)
     assert 4*(abs(w[0])+abs(w[1])+w[2]) <= SCALE
     t = ONE
     for k in range(300, 0, -1):
         t = add(ONE, divide(mul(t, w), k))
     assert 2*SCALE < 4**301*factorial(301)
     t = add(t, (0, 0, 1))
-    for _ in range(11):
+    for _ in range(12):
         t = mul(t, t)
     return t
 
@@ -74,6 +74,16 @@ def j_series():
         assert (x-y) % 1728 == 0
         delta.append((x-y)//1728)
     assert delta[0] == 1
+    # sigma_j(m) <= m^(j+1). From m=20 the majorants decrease
+    # at least geometrically by 1/2 for both weights.
+    def majorant(power, factor):
+        assert 2*21**power < 10*20**power
+        return 1+factor*(sum(Fraction(m**power, 10**m) for m in range(1, 20))
+                         + 2*Fraction(20**power, 10**20))
+
+    a, b = majorant(4, 240), majorant(6, 504)
+    assert a < 2401 and 10*(a**3+b**2) < 1728*10**12
+    assert 8*2401**3 < 10**12
     # |Delta/q| < 10^12 at radius 1/10. On radius 1/40 its
     # distance from 1 is < 7/8 by Cauchy and the first 32 terms.
     assert (sum(Fraction(abs(delta[i]), 40**i) for i in range(1, 33))
@@ -346,6 +356,30 @@ def local_checks():
           "split 5,8,12,28,24. Collision and primitive norm checked.")
 
 
+def varying_discriminant():
+    # Direct signed resultant for the two-prime construction. This small
+    # example uses no exclusion product. The odd divisor v=5 selects B.
+    ell, q, f = 5, 13, 8
+    d = -8*ell*q
+    D = d*f*f
+    p = 919
+    assert prime(p) and prime(ell) and prime(q)
+    assert ell % 4 == q % 4 == 1 and D == -33280
+    assert all(leg(-1, r) == 1 for r in (ell, q))
+    assert leg(d, p) == -1 and p % 8 == 7
+    assert all(leg(r, p) == 1 for r in (2, ell, q))
+    assert all(leg(-r, p) == -1 for r in (1, 2, ell, q, ell*q))
+    v, count = ONE, 0
+    for a, b in forms(D):
+        v = mul(v, add(times(j_ball(D, a, b), 2), times(ONE, -1)))
+        count += 1
+    w = integer(v)
+    assert count == 32 and w < 0 and valuation(w, p) == 1
+    assert point_count(p, pow(2, -1, p)) == p+1
+    assert 10**544 < -w < 10**545
+    print("D=-33280, J=1/2: 32 factors, negative norm, v919=1, #E(F_919)=920.")
+
+
 def scope_checks():
     for modulus in range(2, 257):
         units = [a for a in range(1, modulus) if gcd(a, modulus) == 1]
@@ -374,6 +408,7 @@ def main():
         H = hilbert(f)
         assert len(H) == 25
     scope_checks()
+    varying_discriminant()
     local_checks()
     for name, pol, root, shift in (
         ("Q(sqrt(2))", TWO, 810, -646),
@@ -388,12 +423,12 @@ def main():
     witness("Exact tie", TWO, 810, a, b, m, (40,))
     n = 10**60
     witness("Near tie", TWO, 810, a*n+839*m, b*n, m*n, (40,))
-    print("PASS: 11 signed norms, 7 examples, ideal valuations, "
+    print("PASS: 12 signed norms, 8 examples, ideal valuations, "
           "simultaneous splitting and supersingularity.")
     print("Scope: minus-square classes (moduli 2..256 checked). "
           "Degree one is guaranteed in Q(j); extensions can increase it.")
     print("Proof only: all-x exp(c log_2 x / (log_3 x)^2); "
-          "a fixed power of log x for all x remains open here.")
+          "subsequence (log x)^(2-eps).")
 
 
 if __name__ == "__main__":

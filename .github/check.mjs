@@ -8,10 +8,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'latin1');
 const title = 'Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting';
-const version = '2.0.0';
-const date = 'December 27, 2026';
+const version = '3.0.0';
+const date = 'December 28, 2026';
 const author = 'omoriray';
-const isoDate = '2026-12-27';
+const isoDate = '2026-12-28';
 const python = process.platform === 'win32' ? 'python' : 'python3';
 
 function checkTree(dir) {

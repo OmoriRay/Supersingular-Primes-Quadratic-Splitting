@@ -2,7 +2,8 @@
 
 from collections import Counter
 from itertools import product
-from math import comb, isqrt, log, prod, sqrt
+from math import comb, isqrt, prod
+from fractions import Fraction
 
 
 def primes(limit):
@@ -143,8 +144,7 @@ def arcs():
             n = a*a-2*b*b
             if n <= cap:
                 ideals[n] += 1
-                z = sqrt(2)*b/a
-                angles.append((n, log((1+z)/(1-z))/(2*log(3+2*sqrt(2)))))
+                angles.append((n, Fraction(b, a)))
     expected = [0]*(cap+1)
     for d in range(1, cap+1, 2):
         sign = 1 if d % 8 in (1, 7) else -1
@@ -155,17 +155,43 @@ def arcs():
     for i in range(15):
         m = 2**i
         values = sorted(t for n, t in angles if m <= n <= 2*m)
-        doubled = values + [1+t for t in values]
-        for w in (0.25, 0.01, 1/m, 1e-10):
+        # Order by b/a. Multiplication by epsilon gives the next turn.
+        doubled = values + [(2+3*t)/(3+4*t) for t in values]
+        # Multiplication by h+sqrt(2) advances an exact arc of width
+        # atanh(sqrt(2)/h)/log(epsilon) > 1/(2h).
+        for h in (4, 100, m+2, 10**10):
             right = 0
             for left, t in enumerate(values):
-                while right < left+len(values) and doubled[right] <= t+w:
+                end = (1+h*t)/(h+2*t)
+                while right < left+len(values) and doubled[right] <= end:
                     right += 1
-                worst = max(worst, (right-left)/(w*m+sqrt(m)+1))
+                denom = Fraction(m, 2*h)+isqrt(m)+1
+                worst = max(worst, (right-left)/denom)
         # The positive rational ray already contributes order sqrt(m).
         assert sum(t == 0 for t in values) == isqrt(2*m)-isqrt(m-1)
     assert worst < 40
     return len(angles), worst
+
+
+def angular_boxes():
+    # Rational coordinates on the generator region. Slope and n/N
+    # are monotone smooth coordinates for angle and log(n/N).
+    counts = []
+    for t in (4, 6, 8, 10, 12):
+        n = t**4
+        boxes = Counter()
+        for a in range(1, isqrt(18*n)+1):
+            for b in range((2*a+2)//3):
+                norm = a*a-2*b*b
+                if n < norm <= 2*n:
+                    boxes[t*b//a, (t*(norm-n)-1)//n] += 1
+        peak = max(boxes.values())
+        assert peak*t*t <= 20*n
+        assert sum(boxes.values()) >= n//2
+        counts.append(peak)
+    for e in range(200):
+        assert (e+1)**2 <= comb(e+3, 3)
+    return counts
 
 
 def assignments():
@@ -201,5 +227,6 @@ if __name__ == "__main__":
           f"twists tested={2*generic}, exceptional traces checked")
     print("[VERIFIED] selection density primes, negative symbols:", norm_checks())
     print("[VERIFIED] selection joint event, assignment sum, sample pairs:", assignments())
-    print("[VERIFIED] angular ideal count, largest normalized arc count:", arcs())
+    print("[VERIFIED] angular ideal count, rational upper bound on normalized count:", arcs())
+    print("[VERIFIED] slope and norm box occupancies:", angular_boxes())
     print("PASS: finite checks only.")

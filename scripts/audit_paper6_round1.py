@@ -8,7 +8,7 @@ from collections import Counter
 from fractions import Fraction
 from functools import cache
 from itertools import combinations
-from math import ceil, gcd, isqrt, log, prod
+from math import gcd, isqrt, prod
 
 if not __debug__:
     raise RuntimeError("Run without -O. All numerical checks require assertions.")
@@ -512,10 +512,29 @@ def check_boxes():
     print(f"boxes: {nforms} reduced forms, 3 cutoffs each")
 
 
+def boundary_forms(n):
+    # The real locus tests need only b=0, b=a and a=c. Solve the
+    # discriminant equation for the last case instead of scanning b.
+    for a in range(1, isqrt(n//3)+1):
+        bs = {0, a}
+        if 4*a*a >= n:
+            b = isqrt(4*a*a-n)
+            if b*b == 4*a*a-n:
+                bs.add(b)
+        for b in bs:
+            c, rem = divmod(n+b*b, 4*a)
+            if not rem and a <= c and gcd(a, b, c) == 1:
+                yield a, b, c
+
+
 def real_roots(d, f):
     N = -d*f*f
     actual = []
-    for a,b,c in reduced(-N):
+    boundary = sorted(boundary_forms(N))
+    if N < 200000:
+        assert boundary == [t for t in reduced(-N)
+                            if t[1] in (0, t[0]) or t[0] == t[2]]
+    for a,b,c in boundary:
         if b == 0:
             actual.append(('A', Fraction(c,a)))
         elif a == b or a == c:
@@ -606,18 +625,27 @@ def degree_one():
     print(f"degree one: disc(P)={disc}, residues {roots}, orders {orders}")
 
 
+def log_interval(n):
+    # The series for log(2) = 2*atanh(1/3) gives 2/3 < log(2) < 7/10.
+    # For the upper bound sum the first term and majorize every later
+    # denominator by using 1/3 in place of 1/(2j+1).
+    assert n >= 1
+    k = n.bit_length()-1
+    return Fraction(2*k, 3), Fraction(7*(n-1).bit_length(), 10)
+
+
 def exclusion(targets, s):
     # Small analogues of the prime pools, then an integer pool. Actual D
     # must satisfy both exclusion cost bounds with C=1 for these inputs.
-    assert log(max(targets,default=1)) <= s
-    assert log(max(1,len(targets))) <= s/1024
+    assert log_interval(max(targets, default=1))[1] <= s
+    assert log_interval(max(1, len(targets)))[1] <= Fraction(s, 1024)
     left, chosen, sizes = set(targets), [], []
     for limit in (3,7,13,23):
         pool = primes(limit)[1:]
         sign = {p: [symbol(r,p) for r in pool] for p in left}
         good = {p for p,values in sign.items() if 2*abs(sum(values)) <= len(pool)}
         assert all(5*sign[p].count(-1) >= len(pool) for p in good)
-        max_steps = ceil(6*log(2*max(1,len(good))))
+        max_steps = 6*log_interval(2*max(1, len(good)))[0]
         start = len(chosen)
         while good:
             count = len(good)
@@ -638,7 +666,9 @@ def exclusion(targets, s):
     D = prod(chosen)
     fac = factors(D)
     cost = prod(4*a+1 for a in fac.values())
-    assert log(D) <= s*log(s)**2 and log(cost) <= s/8
+    assert log_interval(D)[1] <= s*log_interval(s)[0]**2
+    assert log_interval(cost)[1] <= Fraction(s, 8)
+    assert 2**sum(r != 2 for r in fac) <= cost
     assert all(any(r != 2 and r != p and symbol(r,p) == -1 for r in fac)
                for p in targets)
     print(f"exclusion: |P|={len(targets)}, s={s}, remaining={sizes},"
@@ -653,6 +683,42 @@ def check_exclusion():
     exclusion({7}, 256)
     assert exclusion(difficult, 8192) > 0
     assert exclusion(targets, 9216) > 0
+
+
+def moving_rows():
+    # One B cutoff T^2=3. The strict comparisons also hold for every
+    # sufficiently small perturbation of this endpoint.
+    examples = 0
+    seen = set()
+    qs = [q for q in primes(50000) if q % 4 == 1]
+    for t in (1, 2, 3, 4):
+        for ell in (5, 13):
+            lower = 64*ell*t*t
+            pool = [q for q in qs if lower < q < 96*ell*t*t]
+            assert len(pool) >= 4
+            for q in pool[:4]:
+                d, f = -8*ell*q, 8*t
+                rows = real_roots(d, f)
+                assert d not in seen
+                seen.add(d)
+                assert sum(g == 'A' for g, _ in rows) % 2 == 0
+                assert sum(g == 'B' and ratio < 3 for g, ratio in rows) == 1
+                assert all(ratio != 3 for g, ratio in rows if g == 'B')
+                assert all(symbol(-1, r) == 1 for r in (ell, q))
+                examples += 1
+
+    # Height majorant including the two-adic shift, primes in the
+    # conductor and ramified primes. Count roots directly modulo 4a.
+    tests = 0
+    for d in (-8*5*13, -8*5*17, -8*13*17):
+        for f in (8, 16, 24, 40, 56, 72):
+            for a in range(1, 193):
+                roots = sum((b*b-d*f*f) % (4*a) == 0 for b in range(4*a))
+                majorant = 2**len(factors(a))*sum(h for h in range(1, f+1)
+                                                  if f % h == 0 and a % (h*h) == 0)
+                assert roots <= 8*majorant
+                tests += 1
+    print(f"two-prime discriminants: {examples} signs, {tests} root bounds")
 
 
 def check_scope():
@@ -673,6 +739,7 @@ def main():
     check_exclusion()
     check_ties()
     check_scope()
+    moving_rows()
     print("PASS: finite checks for signs, reductions, ideals, exclusion and congruences.")
 
 

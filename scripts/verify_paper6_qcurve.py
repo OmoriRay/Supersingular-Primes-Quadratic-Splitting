@@ -1,7 +1,7 @@
 """Paper 6 finite audit. Run with plain Python 3.10+ (no external packages)."""
 from functools import lru_cache
 from itertools import product
-from math import cos, exp, gcd, isqrt, log, pi, sin, sqrt
+from math import gcd, isqrt
 from fractions import Fraction
 
 
@@ -76,168 +76,185 @@ def edges(f):
             yield x
 
 
-@lru_cache(None)
-def fixed_pi(shift):
-    # Machin, alternating series, with 64 guard bits.
-    def atan_inv(q):
-        term = (1 << (shift+64))//q
-        total, k = 0, 1
-        while term:
-            total += (term//k if k % 4 == 1 else -(term//k))
-            term //= q*q
-            k += 2
-        return total
-    return (16*atan_inv(5)-4*atan_inv(239)) >> 64
+class Balls:
+    """Enclose scale*z by (x,y,r) in complex l1 distance, all integers."""
 
+    def __init__(self, digits):
+        self.bits = (10*digits+2)//3
+        self.scale = 1 << self.bits
+        self.one = self.scale, 0, 0
 
-def cm_values(f, digits):
-    # Fixed-point complex arithmetic. Euler's pentagonal series for eta.
-    # q = exp(-h+i*v), G = exp(h-i*v)*(P(q)/P(q^2))^24.
-    shift = 10*digits//3
-    scale = 1 << shift
-    one = (scale, 0)
+        def atan_inv(n):
+            d, k, total = n, 0, 0
+            while d <= self.scale:
+                total += (-1)**k * (self.scale // (d*(2*k+1)))
+                d *= n*n
+                k += 1
+            return total, 0, k+1  # rounded terms plus alternating tail
 
-    def mul(z, w):
-        a, b = z
-        c, d = w
-        return (a*c-b*d) >> shift, (a*d+b*c) >> shift
+        self.pi = self.add(self.times(atan_inv(5), 16), self.times(atan_inv(239), -4))
+        self.root = (isqrt(2*self.scale**2), 0, 1)
 
-    def div(z, w):
-        a, b = z
-        c, d = w
-        n = c*c+d*d
-        return (a*c+b*d)*scale//n, (b*c-a*d)*scale//n
+    @staticmethod
+    def add(u, v):
+        return tuple(a+b for a, b in zip(u, v))
 
-    def phase(v):
-        z = (scale, 0)
-        # Scale the argument down by 2^m before Taylor expansion.
-        m = isqrt(shift)
-        x = v >> m
-        a, b = z
-        for k in range(1, 3*digits):
-            a, b = -((b*x >> shift)//k), (a*x >> shift)//k
-            if abs(a)+abs(b) <= 2:
-                break
-            z = z[0]+a, z[1]+b
-        check(abs(a)+abs(b) <= 2, "phase tail")
+    @staticmethod
+    def times(u, k):
+        x, y, r = u
+        return k*x, k*y, abs(k)*r
+
+    @staticmethod
+    def divide(u, k):
+        x, y, r = u
+        return x//k, y//k, r//k+3
+
+    def mul(self, u, v):
+        x, y, r = u
+        a, b, s = v
+        err = (abs(x)+abs(y)+r)*s + (abs(a)+abs(b))*r
+        return ((x*a-y*b) >> self.bits, (x*b+y*a) >> self.bits,
+                (err >> self.bits)+3)
+
+    def inverse(self, u):
+        x, y, r = u
+        n, d = x*x+y*y, abs(x)+abs(y)
+        check(n > r*d, "inverse ball meets zero")
+        # The inverse of the center has l1 norm d/n in scaled coordinates.
+        # Sum the geometric perturbation series, then allow two floors.
+        h = self.scale**2
+        return x*h//n, -y*h//n, h*d*d*r//(n*(n-r*d))+3
+
+    def exponential(self, z):
+        b = isqrt(self.bits)
+        m = b+14
+        w = self.divide(z, 1 << m)
+        check(sum(map(abs, w)) << b <= self.scale, "Taylor domain")
+        # ||w|| <= 2^-b, so twice the next power bounds the tail.
+        degree = self.bits//b+1
+        check((degree+1)*b > self.bits+1, "Taylor tail")
+        v = self.one
+        for i in range(degree, 0, -1):
+            v = self.add(self.one, self.divide(self.mul(v, w), i))
+        v = self.add(v, (0, 0, 1))
         for _ in range(m):
-            z = mul(z, z)
-        return z
+            v = self.mul(v, v)
+        return v
 
-    def real_exp(h):
-        m = isqrt(shift)
-        x = h >> m
-        term = total = scale
-        for k in range(1, shift):
-            term = (term*x >> shift)//k
-            if not term:
-                break
-            total += term
-        check(not term, "exp tail")
-        for _ in range(m):
-            total = total*total >> shift
-        return total
+    def euler(self, q):
+        # Sum paired pentagonal powers. Distinct omitted exponents are
+        # bounded by a geometric series starting at the next lower power.
+        size = sum(map(abs, q))
+        check(8*size <= self.scale, "Euler domain")
+        bits = self.bits-size.bit_length()
+        v, lo, step = self.one, q, q
+        q2 = self.mul(q, q)
+        jump = self.mul(q2, q)
+        k = 1
+        while bits*(k*(3*k-1)//2) <= self.bits+1:
+            hi = self.mul(lo, step)
+            v = self.add(v, self.times(self.add(lo, hi), (-1)**k))
+            step = self.mul(step, q)
+            lo = self.mul(hi, jump)
+            jump = self.mul(jump, q2)
+            k += 1
+        return self.add(v, (0, 0, 1))
 
-    def euler(q):
-        # Increment from pentagonal exponent k(3k-1)/2 to the next.
-        a, b = one
-        lo = step = q
-        q2 = mul(q, q)
-        jump = mul(q2, q)
-        sign = -1
-        while max(map(abs, lo)) > 3:
-            hi = mul(lo, step)
-            a += sign*(lo[0]+hi[0])
-            b += sign*(lo[1]+hi[1])
-            step = mul(step, q)
-            lo = mul(hi, jump)
-            jump = mul(jump, q2)
-            sign = -sign
-        return a, b
+    def fricke_value(self, f, den, num):
+        # tau=(num+i*f*sqrt(2))/den. Form q^-1 first to avoid loss
+        # of relative precision at the cusp.
+        h = self.add(self.times(self.root, f), (0, -num*self.scale, 0))
+        qi = self.exponential(self.divide(self.mul(self.times(self.pi, 2), h), den))
+        q = self.inverse(qi)
+        z = self.mul(self.euler(q), self.inverse(self.euler(self.mul(q, q))))
+        z = self.mul(z, self.mul(z, z))
+        for _ in range(3):
+            z = self.mul(z, z)
+        g = self.mul(qi, z)
+        return self.add(g, self.times(self.inverse(g), 4096))
 
-    tau = 2*fixed_pi(shift)
-    rt = isqrt(2*scale*scale)
-    exps, cache = {}, {}
+
+def cm_values(f, balls):
+    cache = {}
     for a, b, c in edges(f):
         key = (a, -b, c)
         if key in cache:
-            re, im = cache[key]
-            yield re, -im
+            x, y, r = cache[key]
+            yield x, -y, r
             continue
-        # For a odd pass to the dual marked curve (tau + b%2)/2.
+        # At odd a use the dual marked curve (tau + b%2)/2.
         den = a if a % 2 == 0 else 2*a
-        h = (tau*f*rt//den) >> shift
-        v = tau*((-b+(b % 2)*a) % den)//den
-        check(27*scale < 10*h and h < 3000*scale, "CM domain")
-        u = phase(v)
-        if den not in exps:
-            exps[den] = real_exp(h)
-        eh = exps[den]
-        q = tuple((x << shift)//eh for x in u)
-        z = div(euler(q), euler(mul(q, q)))
-        z = mul(z, mul(z, z))
-        for _ in range(3):
-            z = mul(z, z)
-        g = mul((u[0]*eh >> shift, -u[1]*eh >> shift), z)
-        inv = div((4096*scale, 0), g)
-        cache[a, b, c] = g[0]+inv[0], g[1]+inv[1]
+        num = (-b+(b % 2)*a) % den
+        cache[a, b, c] = balls.fricke_value(f, den, num)
         yield cache[a, b, c]
 
 
+def norm_product(balls, terms):
+    v = balls.one
+    for term in terms:
+        v = balls.mul(v, term)
+    x, y, r = v
+    n = (x+balls.scale//2)//balls.scale
+    check(n and abs(x-n*balls.scale)+abs(y) <= r and 2*r < balls.scale,
+          ("nonunique norm enclosure", balls.bits))
+    return n
+
+
 def norms(f, params, digits):
-    scale = 1 << (10*digits//3)
-    values = list(cm_values(f, digits))
-    ans = []
-    for a, b in params:
-        x, y, err = scale, 0, 0
-        # Absolute error radii in fixed-point units (audit report).
-        unit = 10**26 << isqrt(10*digits//3)
-        for re, im in values:
-            u, v = a*scale-b*re, -b*im
-            radius = b*unit*((abs(re)+abs(im))//scale+257)
-            bound = (isqrt(x*x+y*y)+1)*radius
-            bound += err*(isqrt(u*u+v*v)+1+radius)
-            err = bound//scale+3
-            x, y = (x*u-y*v)//scale, (x*v+y*u)//scale
-        check(4*err < scale, ("rounding bound", f, a, b, digits))
-        n = (x+scale//2)//scale
-        check(n and max(abs(x-n*scale), abs(y))*10**20 < scale,
-              ("increase precision", f, a, b, digits, len(str(abs(n)))))
-        ans.append(n)
-    return ans
+    balls = Balls(digits)
+    values = list(cm_values(f, balls))
+    return [norm_product(balls, (balls.add(balls.times(balls.one, a), balls.times(z, -b))
+                                 for z in values)) for a, b in params]
 
 
-def theta(r):
-    # Choose a totally positive generator of norm r in Q(sqrt(2)).
-    for y in range(1, 2*r):
-        x = isqrt(r+2*y*y)
-        if x*x-2*y*y == r:
-            return log((x+y*sqrt(2))**2/r)/(2*log(3+2*sqrt(2))) % 1
-    raise ArithmeticError(r)
+def pell_mul(u, v):
+    a, b = u
+    c, d = v
+    return a*c+2*b*d, a*d+b*c
 
 
-def arc(angle):
-    z = abs((angle+0.5) % 1-0.5)
-    v = (3+2*sqrt(2))**(2*z)
-    x = (v-1)/(v+1)/sqrt(2)
-    h = 2*pi*sqrt(0.5-x*x)
-    q = exp(-h)*complex(cos(2*pi*x), -sin(2*pi*x))
-    g = 1/q
-    for n in range(1, 21):
-        g /= (1+q**n)**24
-    check(abs(abs(g)-64) < 1e-9, "arc modulus")
-    return (g+4096/g).real
+@lru_cache(None)
+def arc_values(f):
+    # Ideal products replace angles. Reduce modulo the totally positive
+    # unit, then fold by conjugation to 0 < B/A < 1/2.
+    pairs = [(1, 0)]
+    for r in factors(f):
+        for y in range(1, 2*r):
+            x = isqrt(r+2*y*y)
+            if x*x-2*y*y == r:
+                break
+        else:
+            raise ArithmeticError(("split generator", r))
+        v = (1, 0)
+        for _ in range(2*val(f, r)):
+            v = pell_mul(v, (x, y))
+        a, b = v
+        pairs = [pell_mul(u, w) for u in pairs for w in ((a, b), (a, -b))]
+    folded = set()
+    for a, b in pairs:
+        while 2*abs(b) >= a:
+            check(2*abs(b) != a, "half-period")
+            a, b = pell_mul((a, abs(b)), (3, -2))
+        check(b and gcd(a, b) == 1 and a*a-2*b*b == f*f, "primitive Pell solution")
+        folded.add((a, abs(b)))
+    check(2*len(folded) == len(pairs), "folded angle count")
+    balls = Balls(90)
+    values = []
+    for a, b in sorted(folded, key=lambda ab: Fraction(ab[1], ab[0])):
+        x, y, r = balls.fricke_value(f, 2*a, -2*b)
+        check(abs(y) <= r and abs(x)+r < 128*balls.scale, "real arc")
+        check(not values or x+r < values[-1][0]-values[-1][1], "arc order")
+        values.append((x, r))
+    return balls.scale, values
 
 
-def negative(f, s):
-    rr = list(factors(f))
-    angles = [2*val(f, r)*theta(r) for r in rr]
-    hits = 1 << (len(rr)-1)  # Type 1, odd for one prime only.
-    for signs in product((-1, 1), repeat=len(rr)-1):
-        a = angles[-1]+sum(x*y for x, y in zip(signs, angles))
-        z = arc(a)
-        check(abs(z-s) > 1e-7, ("angular endpoint", f, s))
-        hits += z > s
+def negative(f, a, b):
+    scale, values = arc_values(f)
+    hits = len(values)  # equally many Type 1 roots
+    for x, r in values:
+        diff = b*x-a*scale
+        check(abs(diff) > b*r, ("angular endpoint", f, a, b))
+        hits += diff > 0
     return bool(hits % 2)
 
 
@@ -341,6 +358,35 @@ def endpoints(a, b, p):
     ss = [hasse(F(1), h/(4*h+256)) == 0 for h in (g, 4096/g)]
     check(ss[0] == ss[1], "isogenous Hasse tests")
     return side, ss[0]
+
+
+def quadratic_parameter(full):
+    # s = 100*sqrt(2)/3. Both real conjugates contribute to one norm.
+    f, p = 119, 47
+    balls = Balls(2400)
+    values = list(cm_values(f, balls))
+    check(len(values) == 64, "quadratic parameter class count")
+    constant = balls.times(balls.one, -20000)
+    w = norm_product(balls, (balls.add(balls.times(balls.mul(z, z), 9), constant)
+                             for z in values))
+    if full:
+        print("W+ f=119 P=9X^2-20000 value=%d" % w)
+
+    # Type 1 roots exceed 128. A Type 2 factor is negative exactly
+    # between the two conjugates. Compare enclosures without square roots.
+    scale, arc = arc_values(f)
+    cut = 20000*scale**2
+    inside = 0
+    for x, r in arc:
+        if 9*(abs(x)+r)**2 < cut:
+            inside += 1
+        else:
+            check(9*max(0, abs(x)-r)**2 > cut, "quadratic angular endpoint")
+    check(len(arc) == 2 and inside == 1 and w < 0, "quadratic angular parity")
+    check(val(w, p) == 7 and leg(-2, p) == -1, "quadratic inert hit")
+    check(leg(14, p) == leg(17, p) == 1, "quadratic splitting")
+    reductions = {s: endpoints(s, 1, p) for s in range(p) if (9*s*s-20000) % p == 0}
+    check(reductions == {14: (1, True), 33: (1, False)}, "degree-one places")
 
 
 def neg(P):
@@ -572,12 +618,12 @@ def audit(full=False):
     for f, prec in ((7, 105), (17, 180), (23, 235), (119, 1020),
                     (217, 1670), (329, 2660)):
         cases = {217: [(41, 3)], 329: [(-5, 3)]}.get(f, params)
-        vals = norms(f, cases, prec)
-        check(vals == norms(f, cases, prec+61), ("precision disagreement", f))
+        vals = norms(f, cases, prec+100)
+        check(vals == norms(f, cases, prec+161), ("precision disagreement", f))
         for (a, b), n in zip(cases, vals):
             if f == 7 and (a, b) == (-128, 3):
                 check(n == -222510660278783927662936064, "W7 regression")
-            check((n < 0) == negative(f, a/b), ("angular parity", f, a, b))
+            check((n < 0) == negative(f, a, b), ("angular parity", f, a, b))
             rows += 1
             positive += n > 0
             negative_count += n < 0
@@ -615,6 +661,7 @@ def audit(full=False):
            (7, 1, 3, 61, -1), (329, -5, 3, 47, 1)} <= seen,
           "missing Frobenius or conductor case")
     check((7, -101, 3, 211) in control and positive*negative_count, "controls")
+    quadratic_parameter(full)
     fricke()
     local_checks()
     print("\nPaper 6 finite audit                 Verdict")
@@ -623,7 +670,8 @@ def audit(full=False):
           (rows, rows, positive, negative_count))
     print("Genus and Hasse, 13 <= p <= 1200    PASS %d hits, %d excluded" %
           (len(seen), collisions))
-    print("Odd valuation alone implies inert    FALSE (%d split controls)" % len(control))
+    print("Split primes of odd valuation        PASS %d ordinary controls" % len(control))
+    print("Quadratic parameter at p=47          PASS 14 supersingular, 33 ordinary")
     print("Frobenius-Fricke square and sign      PASS")
     print("Local lattices and prime axis         PASS")
     print("Finite checks only. Use --full to print every W+ integer.")

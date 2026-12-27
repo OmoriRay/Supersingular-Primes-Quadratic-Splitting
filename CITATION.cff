@@ -3,8 +3,8 @@ message: "Please cite this preprint using the author and version below."
 title: "Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting"
 authors:
   - name: "omoriray"
-version: "2.0.0"
-date-released: "2026-12-27"
+version: "3.0.0"
+date-released: "2026-12-28"
 license: MIT
 keywords:
   - "supersingular primes"
@@ -12,11 +12,12 @@ keywords:
   - "complex multiplication"
   - "binary quadratic forms"
   - "large sieve"
+  - "Fricke quotient"
   - "MSC 2020 11G05"
   - "MSC 2020 11G15"
   - "MSC 2020 11N36"
   - "MSC 2020 11R37"
-abstract: "Let E be a geometrically non-CM elliptic curve over a number field and suppose its j-invariant has a real conjugate. We give lower bounds for the number of rational primes admitting a degree-one place of Q(j) above which E has good supersingular reduction at every place of the base field. We impose simultaneous quadratic splitting conditions. For non-CM degree-two Q-curves with rational Fricke parameter in (-128,128), we also count primes with good supersingular reduction at every place above them, inertia in Q(sqrt(-2)) and prescribed real quadratic splitting."
+abstract: "Let E be a geometrically non-CM elliptic curve over a number field. Suppose its j-invariant has a real conjugate. We count rational primes admitting a degree-one place of Q(j) above which E has good supersingular reduction at every place of the base field. The lower bound exp(c log_2 x / (log_3 x)^2) holds for all sufficiently large x and allows the quadratic splitting conditions to vary within a prescribed range. Subscripts denote iterated logarithms. For fixed data, varying two prime factors of a fundamental discriminant gives at least (log x)^(2-eps) primes for every eps > 0 along an unbounded sequence of cutoffs. We determine the congruences forced by norm parity and inertia. We also prove the first bound with specified splitting for non-CM endpoints on the level-two Fricke quotient when the algebraic parameter has at least one real conjugate and all its real conjugates lie in (-128,128)."
 preferred-citation:
   type: unpublished
   title: "Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting"
@@ -24,4 +25,4 @@ preferred-citation:
     - name: "omoriray"
   year: 2026
   month: 12
-  notes: "Paper 6, preprint v2.0.0, December 27, 2026."
+  notes: "Paper 6, preprint v3.0.0, December 28, 2026."
