@@ -3,7 +3,7 @@ message: "Please cite this preprint using the author and version below."
 title: "Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting"
 authors:
   - name: "omoriray"
-version: "1.0.0"
+version: "2.0.0"
 date-released: "2026-12-27"
 license: MIT
 keywords:
@@ -16,7 +16,7 @@ keywords:
   - "MSC 2020 11G15"
   - "MSC 2020 11N36"
   - "MSC 2020 11R37"
-abstract: "Let E be a geometrically non-CM elliptic curve over a number field and suppose its j-invariant has a real conjugate. We give lower bounds for the number of rational primes admitting a degree-one place of Q(j) above which E has good supersingular reduction at every place of the base field. We impose simultaneous quadratic splitting conditions."
+abstract: "Let E be a geometrically non-CM elliptic curve over a number field and suppose its j-invariant has a real conjugate. We give lower bounds for the number of rational primes admitting a degree-one place of Q(j) above which E has good supersingular reduction at every place of the base field. We impose simultaneous quadratic splitting conditions. For non-CM degree-two Q-curves with rational Fricke parameter in (-128,128), we also count primes with good supersingular reduction at every place above them, inertia in Q(sqrt(-2)) and prescribed real quadratic splitting."
 preferred-citation:
   type: unpublished
   title: "Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting"
@@ -24,4 +24,4 @@ preferred-citation:
     - name: "omoriray"
   year: 2026
   month: 12
-  notes: "Paper 6, preprint v1.0.0, December 27, 2026."
+  notes: "Paper 6, preprint v2.0.0, December 27, 2026."

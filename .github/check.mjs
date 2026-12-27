@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'latin1');
 const title = 'Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting';
-const version = '1.0.0';
+const version = '2.0.0';
 const date = 'December 27, 2026';
 const author = 'omoriray';
 const isoDate = '2026-12-27';
@@ -44,7 +44,7 @@ function pages(pdf, byline) {
 
 function checkPaper(path) {
   const src = read(path);
-  assert.doesNotMatch(src, /check\s*\.\s*mjs|\.github/i, 'Infrastructure in ' + path);
+  assert.doesNotMatch(src, /check\s*\.\s*mjs|\.github|\b[a-z]:[\\/][\w.-]+[\\/]|workshop[\\/]/i, 'Infrastructure in ' + path);
   assert.doesNotMatch(src, /\\tag\b/);
   assert(src.includes('\\numberwithin{equation}{section}') && src.includes('hypertexnames=false'));
   const tex = src.replaceAll('\r\n', '\n').replace(/(?<!\\)%.*/g, '');
@@ -60,8 +60,8 @@ function checkPaper(path) {
   assert.deepEqual(refs.filter(k => !labels.includes(k)), [], 'Undefined references in ' + path);
   assert.deepEqual(cites.filter(k => !keys.includes(k)), [], 'Missing citations in ' + path);
   assert.deepEqual(keys.filter(k => !cites.includes(k)), [], 'Uncited entries in ' + path);
-  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 3);
-  assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C']);
+  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 4);
+  assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C', 'D']);
   assert.deepEqual(matches(/pdftitle=\{([^}]*)\}/g), [title]);
   const titles = matches(/\\title(?:\[[^\]]*\])?\{([^}]*)\}/g);
   assert.deepEqual(titles.map(t => t.replace('$p$', 'p').replaceAll('\n', ' ')), [title]);
@@ -72,7 +72,7 @@ function checkPaper(path) {
   const rebuilt = pages(read(pdf), author);
   const count = Number(/Output written on .+?\((\d+) pages?[,)]/.exec(read(path.replace(/\.tex$/, '.log')))[1]);
   assert.equal(rebuilt.length, count);
-  console.log(pdf + ': ' + count + ' pages, errors=0 warnings=0 overfull=0 underfull=0, disclosure page 2');
+  console.log(pdf + ': ' + count + ' pages, errors=0 warnings=0 overfull=0 underfull=0 undefined=0, disclosure page 2');
   if (process.argv.includes('--compare-head')) {
     // File descriptors also work on Windows runners that forbid child pipes.
     const snapshot = pdf + '.' + process.pid + '.head.log';
@@ -100,7 +100,7 @@ function checkPaper(path) {
     heading + '\n' + block[0].replaceAll('\r\n', '\n') + '\n\n');
   assert(block[1].includes(author + ' directed the project and is solely responsible'));
   console.log(path + ' has ' + labels.length + ' labels and ' + keys.length + ' bibitems');
-  return src.replaceAll('\r\n', '\n');
+  return src;
 }
 
 const env = { ...process.env };
@@ -127,9 +127,7 @@ const main = checkPaper('paper/main.tex');
 const journal = checkPaper('paper/tlms-submission.tex');
 assert.deepEqual(pages(read('paper/main.pdf'), author),
   pages(read('paper/tlms-submission.pdf'), author), 'PDF page content differs');
-assert.equal(journal, main.replace('\\author{omoriray}',
-  '\\author{omoriray}\n% \\address{[Institution and postal address]}\n% \\email{[Corresponding author\'s email]}'),
-  'Manuscripts differ outside the journal contact fields');
+assert.equal(journal, main, 'Manuscripts differ');
 const metadata = JSON.parse(read('.zenodo.json'));
 assert.equal(metadata.title, title);
 assert.equal(metadata.version, version);
@@ -158,7 +156,8 @@ assert.deepEqual(cff.match(/^ *authors:\n(?: +- .*\n)+/gm),
   ['authors:\n  - name: "' + author + '"\n', '  authors:\n    - name: "' + author + '"\n']);
 console.log('ASCII, metadata and edition sync passed');
 
-for (const file of ['verify_paper6_extensions.py', 'audit_paper6_round1.py']) {
+for (const file of ['verify_paper6_extensions.py', 'audit_paper6_round1.py',
+    'verify_paper6_qcurve.py', 'audit_qcurve_lemma20.py']) {
   // Ignore PYTHONOPTIMIZE so the finite checks always execute their assertions.
   const result = spawnSync(python, ['-E', '-B', 'scripts/' + file], { stdio: 'inherit' });
   if (result.error) throw result.error;

@@ -2,7 +2,7 @@
 
 [Standalone PDF](paper/main.pdf) | [Submission PDF](paper/tlms-submission.pdf)
 
-Paper 6, version 1.0.0, December 27, 2026.
+Paper 6, version 2.0.0, December 27, 2026.
 
 **Sole responsible author** omoriray
 
@@ -26,6 +26,17 @@ family of real quadratic fields.
   including 839. Exactness concerns arbitrary norms and inertia alone.
   No separate bound is asserted for each of the six classes.
 
+- Theorem D treats non-CM degree-two Q-curves with rational Fricke
+  parameter in (-128,128). It gives the same all-x rates for primes
+  inert in Q(sqrt(-2)) with good supersingular reduction at every
+  place above them. For any fixed finite list of primes r congruent
+  to 1 or 7 modulo 8 it imposes splitting in Q(sqrt(r)) or Q(sqrt(2r)),
+  respectively. There is no degree-one requirement. The proof uses
+  Hecke zero-density and zero-free estimates. The conditional improvement
+  includes quadratic twists modulo 8 in its GRH assumption.
+
+The multiplicity estimate now charges at most a factor of two per
+distinct odd prime in the variable part of the conductor.
 The proofs are independent of Paper 5. As described in Section 1.1,
 OpenAI Codex assisted with English exposition, internal review of proofs
 and references, revisions and computational verification. The finite
@@ -43,7 +54,7 @@ node .github/check.mjs
 
 The check compiles both sources with Tectonic, inspects diagnostics, converts
 the PDF streams to ASCII, checks the file tree, compares editions and runs
-both programs. Use `--compare-head` after committing the PDFs to compare
+all four programs. Use `--compare-head` after committing the PDFs to compare
 rebuilt drawing commands with the committed versions.
 
 The individual commands are
@@ -54,6 +65,8 @@ tectonic -X compile --keep-logs paper/tlms-submission.tex
 node scripts/ascii-pdf.mjs
 python3 -E -B scripts/verify_paper6_extensions.py
 python3 -E -B scripts/audit_paper6_round1.py
+python3 -E -B scripts/verify_paper6_qcurve.py
+python3 -E -B scripts/audit_qcurve_lemma20.py
 ```
 
 On Windows use `python` in place of `python3`. The check sets
