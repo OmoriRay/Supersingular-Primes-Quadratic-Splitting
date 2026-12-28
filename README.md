@@ -2,7 +2,7 @@
 
 [Standalone PDF](paper/main.pdf) | [Submission PDF](paper/tlms-submission.pdf)
 
-Paper 6, version 3.0.0, December 28, 2026.
+Paper 6, version 4.0.0, December 28, 2026.
 
 **Sole responsible author** omoriray
 
@@ -42,6 +42,26 @@ be empty. Subscripts on $\log$ denote iterated natural logarithms.
   For any fixed finite list of primes $r$ congruent to 1 or 7 modulo 8,
   one can also require splitting in $\mathbb Q(\sqrt r)$ or
   $\mathbb Q(\sqrt{2r})$, respectively.
+- **Theorem E** gives $N(x)\gg(\log x)^2/(\log_2 x)^3$ along an
+  unbounded sequence for either count with fixed data, including the
+  congruences of Theorem C for the first count. The sequences can differ.
+  For every sufficiently large $x$ the exponential bound holds for
+  any fixed $0<c<\log(2)/(16e)$ for the first count and
+  $0<c<\log(2)/(1280e)$ for the Fricke count.
+
+Section 10 uses $d=-8aq$ with $a$ odd and squarefree and $q$ prime
+for the first count, and $d=-8q$ with $q\equiv1\pmod8$ on the quotient.
+For fixed $k\ge2$ the first count also satisfies
+$N(x)\gg_k(\log x)^2(\log_3 x)^{k-2}/(\log_2 x)^4$ along a sequence.
+When $N(u)\le(\log u)^2$ eventually, the proof uses exactly $k$
+odd prime factors of the fundamental discriminant for this last bound.
+
+An absolute height cutoff $\mathcal H(D)\le C\log x$ and one prime
+per discriminant permit at most $C^2(\log x)^2$ distinct credits.
+Section 10 proves sharpness up to powers of $\log_2 x$ under these
+two restrictions by varying the rational invariant. For fixed data
+the proof realizes this exponent with norm hits in the sparse case
+above. The ceiling applies only to this method of certification.
 
 The proofs are unconditional. Section 9 derives the moving-arc estimate
 over $\mathbb Q(\sqrt 2)$. For both counts with fixed data it also gives
@@ -55,7 +75,10 @@ As detailed in Section 1.1, OpenAI Codex assisted with mathematical
 arguments, internal review, reference checks, writing, revision and
 computational verification. The scripts test finite examples, including
 the two-prime discriminant at $p=919$ and the two degree-one places
-at $p=47$ for $s_0=100\sqrt 2/3$. They supply no asymptotic estimates.
+at $p=47$ for $s_0=100\sqrt 2/3$. The v4 checks also cover variable
+Fricke fields, hits at $103$ and $383$, shared prime factors, exact
+height thresholds, sieve identities and negative controls. They
+supply no asymptotic estimates.
 
 ## Reproduce
 
@@ -69,7 +92,7 @@ node .github/check.mjs
 
 The check compiles both sources with Tectonic, inspects diagnostics, converts
 the PDF streams to ASCII, checks the file tree, compares editions and runs
-all four programs. Use `--compare-head` after committing the PDFs to compare
+all five Python programs. Use `--compare-head` after committing the PDFs to compare
 rebuilt drawing commands with the committed versions.
 
 The individual commands are
@@ -82,6 +105,7 @@ python3 -E -B scripts/verify_paper6_extensions.py
 python3 -E -B scripts/audit_paper6_round1.py
 python3 -E -B scripts/verify_paper6_qcurve.py
 python3 -E -B scripts/audit_qcurve_lemma20.py
+python3 -E -B scripts/verify_v4.py
 ```
 
 On Windows use `python` in place of `python3`. The check sets

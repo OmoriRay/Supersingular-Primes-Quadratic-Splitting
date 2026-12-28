@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'latin1');
 const title = 'Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting';
-const version = '3.0.0';
+const version = '4.0.0';
 const date = 'December 28, 2026';
 const author = 'omoriray';
 const isoDate = '2026-12-28';
@@ -44,7 +44,7 @@ function pages(pdf, byline) {
 
 function checkPaper(path) {
   const src = read(path);
-  assert.doesNotMatch(src, /check\s*\.\s*mjs|\.github|\b[a-z]:[\\/][\w.-]+[\\/]|workshop[\\/]/i, 'Infrastructure in ' + path);
+  assert.doesNotMatch(src, /check\s*\.\s*mjs|\.github|\bscripts[\\/]|\.(?:py|mjs)\b|\b[a-z]:[\\/][\w.-]+[\\/]|workshop[\\/]/i, 'Infrastructure in ' + path);
   assert.doesNotMatch(src, /\\tag\b/);
   assert(src.includes('\\numberwithin{equation}{section}') && src.includes('hypertexnames=false'));
   const tex = src.replaceAll('\r\n', '\n').replace(/(?<!\\)%.*/g, '');
@@ -60,8 +60,10 @@ function checkPaper(path) {
   assert.deepEqual(refs.filter(k => !labels.includes(k)), [], 'Undefined references in ' + path);
   assert.deepEqual(cites.filter(k => !keys.includes(k)), [], 'Missing citations in ' + path);
   assert.deepEqual(keys.filter(k => !cites.includes(k)), [], 'Uncited entries in ' + path);
-  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 4);
-  assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C', 'D']);
+  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 5);
+  assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C', 'D', 'E']);
+  assert.match(tex, /\\begin\{proposition\}\\label\{heightcap\}/);
+  assert.match(tex, /\\begin\{equation\}\\label\{newseq\}/);
   assert.deepEqual(matches(/pdftitle=\{([^}]*)\}/g), [title]);
   const titles = matches(/\\title(?:\[[^\]]*\])?\{([^}]*)\}/g);
   assert.deepEqual(titles.map(t => t.replace('$p$', 'p').replaceAll('\n', ' ')), [title]);
@@ -151,13 +153,15 @@ assert.deepEqual(cff.match(/^license:.*$/gm), ['license: ' + metadata.license]);
 assert.deepEqual(cff.match(/^  (?:year|month):.*$/gm), ['  year: 2026', '  month: 12']);
 assert.deepEqual(cff.match(/^ *title:.*$/gm), ['title: "' + title + '"', '  title: "' + title + '"']);
 assert.deepEqual(cff.match(/^ *version:.*$/gm), ['version: "' + version + '"']);
+const abstract = JSON.parse(/^abstract: (.+)$/m.exec(cff)[1]);
+assert(abstract.includes('(log x)^2 / (log_2 x)^3') && metadata.description.startsWith(abstract + ' '));
 assert.deepEqual(cff.match(/^ *notes:.*$/gm), ['  notes: "Paper 6, preprint v' + version + ', ' + date + '."']);
 assert.deepEqual(cff.match(/^ *authors:\n(?: +- .*\n)+/gm),
   ['authors:\n  - name: "' + author + '"\n', '  authors:\n    - name: "' + author + '"\n']);
 console.log('ASCII, metadata and edition sync passed');
 
 for (const file of ['verify_paper6_extensions.py', 'audit_paper6_round1.py',
-    'verify_paper6_qcurve.py', 'audit_qcurve_lemma20.py']) {
+    'verify_paper6_qcurve.py', 'audit_qcurve_lemma20.py', 'verify_v4.py']) {
   // Ignore PYTHONOPTIMIZE so the finite checks always execute their assertions.
   const result = spawnSync(python, ['-E', '-B', 'scripts/' + file], { stdio: 'inherit' });
   if (result.error) throw result.error;
