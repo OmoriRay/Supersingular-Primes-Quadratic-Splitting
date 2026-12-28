@@ -1,0 +1,19 @@
+name: Check manuscripts
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  paper:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: wtfjoke/setup-tectonic@v4
+        with:
+          tectonic-version: '0.17.0'
+      - name: Check build tools
+        run: |
+          node -e "require('node:assert')(parseInt(process.versions.node) >= 20)"
+          python3 -E -c "import sys; assert sys.version_info >= (3, 11)"
+          tectonic --version | grep -F 'Tectonic 0.17.0'
+      - name: Build both editions and run all six finite checks, including verify_v5_dichotomy_effective.py
+        run: node .github/check.mjs --compare-head

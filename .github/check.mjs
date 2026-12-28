@@ -8,10 +8,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'latin1');
 const title = 'Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting';
-const version = '4.0.0';
-const date = 'December 28, 2026';
+const version = '5.0.0';
+const date = 'December 29, 2026';
 const author = 'omoriray';
-const isoDate = '2026-12-28';
+const isoDate = '2026-12-29';
 const python = process.platform === 'win32' ? 'python' : 'python3';
 
 function checkTree(dir) {
@@ -157,11 +157,12 @@ const abstract = JSON.parse(/^abstract: (.+)$/m.exec(cff)[1]);
 assert(abstract.includes('(log x)^2 / (log_2 x)^3') && metadata.description.startsWith(abstract + ' '));
 assert.deepEqual(cff.match(/^ *notes:.*$/gm), ['  notes: "Paper 6, preprint v' + version + ', ' + date + '."']);
 assert.deepEqual(cff.match(/^ *authors:\n(?: +- .*\n)+/gm),
-  ['authors:\n  - name: "' + author + '"\n', '  authors:\n    - name: "' + author + '"\n']);
+  ['authors:\n  - family-names: "' + author + '"\n', '  authors:\n    - family-names: "' + author + '"\n']);
 console.log('ASCII, metadata and edition sync passed');
 
 for (const file of ['verify_paper6_extensions.py', 'audit_paper6_round1.py',
-    'verify_paper6_qcurve.py', 'audit_qcurve_lemma20.py', 'verify_v4.py']) {
+    'verify_paper6_qcurve.py', 'audit_qcurve_lemma20.py', 'verify_v4.py',
+    'verify_v5_dichotomy_effective.py']) {
   // Ignore PYTHONOPTIMIZE so the finite checks always execute their assertions.
   const result = spawnSync(python, ['-E', '-B', 'scripts/' + file], { stdio: 'inherit' });
   if (result.error) throw result.error;

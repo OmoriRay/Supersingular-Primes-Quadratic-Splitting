@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "Please cite this preprint using the author and version below."
 title: "Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting"
 authors:
-  - name: "omoriray"
-version: "4.0.0"
-date-released: "2026-12-28"
+  - family-names: "omoriray"
+version: "5.0.0"
+date-released: "2026-12-29"
 license: MIT
 keywords:
   - "supersingular primes"
@@ -17,12 +17,12 @@ keywords:
   - "MSC 2020 11G15"
   - "MSC 2020 11N36"
   - "MSC 2020 11R37"
-abstract: "Let E be a geometrically non-CM elliptic curve over a number field. For a j-invariant with a real conjugate we count rational primes with prescribed quadratic splitting and good supersingular reduction at every place above a qualifying degree-one place of Q(j). We also count primes for non-CM endpoints on the level-two Fricke quotient when the parameter has a real conjugate and all real conjugates lie in (-128,128). For either count with fixed data we prove a lower bound of order (log x)^2 / (log_2 x)^3 along an unbounded sequence, and exp(c log_2 x / (log_3 x)^2) for all sufficiently large x with explicit ranges for c. Subscripts denote iterated logarithms. The first count also permits varying splitting conditions within a stated range. We determine the congruences forced by norm parity and inertia. The exponent two is optimal up to powers of log_2 x under an absolute height cutoff and a single prime credit per discriminant, allowing the rational invariant to vary."
+abstract: "Let E be a geometrically non-CM elliptic curve over a number field. For a j-invariant with a real conjugate we count rational primes with prescribed quadratic splitting and good supersingular reduction at every place above a qualifying degree-one place of Q(j). We also count primes for non-CM endpoints on the level-two Fricke quotient when at least one real parameter conjugate lies in (-128,128) and every real conjugate is below 128. For either count N with fixed data, put B(x) = (log x)^2 / (log_2 x)^3. Either N(x)/B(x) tends to infinity or N(x) reaches at least a fixed positive multiple of sqrt(x)/(log x)^2 infinitely often. The finite alternative has computable constants and thresholds and bounds subsequence witnesses. It does not decide the branch or bound the last crossing. Subscripts denote iterated logarithms. The first count also permits varying splitting conditions within a stated range. We determine the congruences forced by norm parity and inertia. The exponent two is optimal up to powers of log_2 x under an absolute height cutoff and a single prime credit per discriminant, allowing the rational invariant to vary."
 preferred-citation:
   type: unpublished
   title: "Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting"
   authors:
-    - name: "omoriray"
+    - family-names: "omoriray"
   year: 2026
   month: 12
-  notes: "Paper 6, preprint v4.0.0, December 28, 2026."
+  notes: "Paper 6, preprint v5.0.0, December 29, 2026."
