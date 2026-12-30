@@ -6,6 +6,8 @@ Paper 6, version 5.0.0, December 29, 2026.
 
 **Sole responsible author** omoriray
 
+> **Research preview.** [Supplement under Dirichlet GRH](paper/grh-uniform.pdf) and [source](paper/grh-uniform.tex). Independent review of the final text is pending. The released paper and DOI are unchanged.
+
 ## Results
 
 Let $E/F$ be a geometrically non-CM elliptic curve over a number field.
