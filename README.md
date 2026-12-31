@@ -2,11 +2,11 @@
 
 [Standalone PDF](paper/main.pdf) | [Submission PDF](paper/tlms-submission.pdf)
 
-Paper 6, version 5.0.0, December 29, 2026.
+Paper 6, version 5.1.0, December 31, 2026.
 
 **Sole responsible author** omoriray
 
-> **Research preview.** [Supplement under Dirichlet GRH](paper/grh-uniform.pdf) and [source](paper/grh-uniform.tex). Independent review of the final text is pending. The released paper and DOI are unchanged.
+> **Companion note.** [Supplement under Dirichlet GRH](paper/grh-uniform.pdf) and [source](paper/grh-uniform.tex). The conditional bound allows growing quadratic data in A/C and fixed Fricke data in D. The note passed an independent AI check, not formal peer review.
 
 ## Results
 
