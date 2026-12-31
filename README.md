@@ -6,10 +6,10 @@ Paper 6, version 5.2.0, December 31, 2026.
 
 **Sole responsible author** omoriray
 
-> **Companion preview** ([PDF](paper/grh-uniform.pdf), [source](paper/grh-uniform.tex)).
+> **Companion note** ([PDF](paper/grh-uniform.pdf), [source](paper/grh-uniform.tex)).
 > The revised bound is $\exp(c\log_2 x/\log_3 x)$ for A/C with
 > $\log(2R)\le c' (\log_2 x)/3$ and for D with fixed Fricke data.
-> Independent AI review of this revision is pending.
+> The revision passed independent AI review. It has not undergone formal peer review.
 
 The companion assumes that every real primitive Dirichlet $L$-function,
 including zeta away from its pole, is zero-free in $\Re s>31/32$.
@@ -111,7 +111,7 @@ pip packages are required. From the repository root run
 node .github/check.mjs
 ```
 
-The check compiles both main editions with Tectonic, inspects diagnostics, converts
+The check compiles both main editions and the companion with Tectonic, inspects diagnostics, converts
 the PDF streams to ASCII, checks the file tree, compares editions and runs
 all seven Python programs. It checks the companion's date, citation and
 PDF metadata. The new exact arithmetic certificate reads the companion
@@ -119,13 +119,14 @@ source and tests the contour, sampling, support and collision margins
 with in-memory mutations. It does not verify the analytic input or the
 asymptotic arguments. Use `--only-cached` for offline builds and
 `--compare-head` after committing the PDFs to compare rebuilt drawing
-commands for the two main editions with the committed versions.
+commands for all three PDFs with the committed versions.
 
 The individual commands are
 
 ```sh
 tectonic -X compile --keep-logs paper/main.tex
 tectonic -X compile --keep-logs paper/tlms-submission.tex
+tectonic -X compile --keep-logs paper/grh-uniform.tex
 node scripts/ascii-pdf.mjs
 python3 -E -B scripts/verify_paper6_extensions.py
 python3 -E -B scripts/audit_paper6_round1.py

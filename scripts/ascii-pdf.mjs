@@ -50,7 +50,7 @@ function encode(bytes) {
   return output;
 }
 
-for (const edition of ['main', 'tlms-submission']) {
+for (const edition of ['main', 'tlms-submission', 'grh-uniform']) {
   const path = new URL('../paper/' + edition + '.pdf', import.meta.url);
   const bytes = readFileSync(path);
   if (bytes.subarray(0, 16).toString('latin1') === '%PDF-1.5\n%ASCII\n') continue;

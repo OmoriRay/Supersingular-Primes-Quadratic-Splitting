@@ -47,8 +47,13 @@ def check(tex):
     assert draws < support == 1 / number(r"\omega(T_0)+K}\le e^{s/"), "draw support"
     assert 8 * group < arc < 1, "short products and moving arc"
     assert 2 * draws + group / a < min(arc, group / 2), "angular union"
-    assert delta + base + support < Q(1, 2), "real collisions"
-    assert delta + support + arc < Q(1, 2), "Fricke collisions"
+    collisions = re.findall(
+        r"1\+e\^\{(\d*)s/(\d+)\}\(1\+(?:C_\*)?Ye\^\{-s/(\d+)\}\)", tex)
+    assert len(collisions) == 2, "collision formulas"
+    real, fricke = [(Q(int(num or 1), int(den)), Q(1, int(loss)))
+                    for num, den, loss in collisions]
+    assert real[0] == base + support and delta + real[0] < real[1] == Q(1, 2), "real collisions"
+    assert fricke[0] == support and delta + fricke[0] + arc < fricke[1] == Q(1, 2), "Fricke collisions"
     assert 3 / number(r"c=\delta\kappa/") < 1, "final scale"
 
 
@@ -68,6 +73,10 @@ mutations = [
     (r"KA\log s\le V/100", r"KA\log s\le V/10", "Fricke height"),
     ("D_*=e^{s/1024", "D_*=e^{s/128", "short products and moving arc"),
     ("D_*=e^{s/1024", "D_*=e^{s/10000000", "angular union"),
+    ("Ye^{-s/2}", "Ye^{-s/20}", "real collisions"),
+    ("e^{3s/16}", "e^{9s/16}", "real collisions"),
+    ("C_*Ye^{-s/2}", "C_*Ye^{-s/20}", "Fricke collisions"),
+    ("e^{s/8}(1+C_", "e^{s/2}(1+C_", "Fricke collisions"),
     ("T_*)>s/(16", "T_*)>s/(2", "real collisions"),
     (r"\eta=e^{-s/16", r"\eta=e^{-s/2", "Fricke collisions"),
 ]

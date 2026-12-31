@@ -70,23 +70,7 @@ function checkPaper(path) {
   assert.deepEqual(matches(/\\date\{([^}]*)\}/g), [date + ' (v' + version + ')']);
   assert.deepEqual(matches(/pdfauthor=\{([^}]*)\}/g), [author]);
   assert.deepEqual(matches(/\\author\{([^}]*)\}/g), [author]);
-  const pdf = path.replace(/\.tex$/, '.pdf');
-  const rebuilt = pages(read(pdf), author);
-  const count = Number(/Output written on .+?\((\d+) pages?[,)]/.exec(read(path.replace(/\.tex$/, '.log')))[1]);
-  assert.equal(rebuilt.length, count);
-  console.log(pdf + ': ' + count + ' pages, errors=0 warnings=0 overfull=0 underfull=0 undefined=0, disclosure page 2');
-  if (process.argv.includes('--compare-head')) {
-    // File descriptors also work on Windows runners that forbid child pipes.
-    const snapshot = pdf + '.' + process.pid + '.head.log';
-    const fd = openSync(snapshot, 'wx');
-    try {
-      execFileSync('git', ['cat-file', 'blob', 'HEAD:' + pdf], { stdio: ['ignore', fd, 'inherit'] });
-      assert.deepEqual(rebuilt, pages(read(snapshot), author), 'Stale pages in ' + pdf);
-    } finally {
-      closeSync(fd);
-      unlinkSync(snapshot);
-    }
-  }
+  checkPdf(path, title);
 
   const heading = '\\subsection{Methodology and AI Assistance Disclosure}';
   assert.equal(src.split(heading).length, 2);
@@ -105,9 +89,29 @@ function checkPaper(path) {
   return src;
 }
 
+function checkPdf(path, pdfTitle) {
+  const pdf = path.replace(/\.tex$/, '.pdf');
+  const rebuilt = pages(read(pdf), author, pdfTitle);
+  const count = Number(/Output written on .+?\((\d+) pages?[,)]/.exec(read(path.replace(/\.tex$/, '.log')))[1]);
+  assert.equal(rebuilt.length, count);
+  console.log(pdf + ': ' + count + ' pages, errors=0 warnings=0 overfull=0 underfull=0 undefined=0');
+  if (process.argv.includes('--compare-head')) {
+    // File descriptors also work on Windows runners that forbid child pipes.
+    const snapshot = pdf + '.' + process.pid + '.head.log';
+    const fd = openSync(snapshot, 'wx');
+    try {
+      execFileSync('git', ['cat-file', 'blob', 'HEAD:' + pdf], { stdio: ['ignore', fd, 'inherit'] });
+      assert.deepEqual(rebuilt, pages(read(snapshot), author, pdfTitle), 'Stale pages in ' + pdf);
+    } finally {
+      closeSync(fd);
+      unlinkSync(snapshot);
+    }
+  }
+}
+
 const env = { ...process.env };
 if (process.platform === 'win32') env.FONTCONFIG_FILE = join(process.cwd(), '.github/fonts.conf');
-for (const edition of ['main', 'tlms-submission']) {
+for (const edition of ['main', 'tlms-submission', 'grh-uniform']) {
   const base = 'paper/' + edition;
   const buildLog = base + '.build.log';
   const fd = openSync(buildLog, 'w');
@@ -122,7 +126,7 @@ for (const edition of ['main', 'tlms-submission']) {
   const diagnostics = (output + '\n' + log).split(/\r?\n/).filter(line =>
     /warning:|error:|^!|overfull|underfull|undefined (references|citations)|missing character|fontconfig error/i.test(line));
   assert.equal(diagnostics.length, 0, diagnostics.join('\n'));
-  assert.match(log, /Disclosure page 2\b/);
+  if (edition !== 'grh-uniform') assert.match(log, /Disclosure page 2\b/);
 }
 execFileSync(process.execPath, ['scripts/ascii-pdf.mjs'], { stdio: 'inherit' });
 checkTree('.');
@@ -135,8 +139,7 @@ const companion = read('paper/grh-uniform.tex');
 assert(companion.includes('\\date{' + date + ' (v' + version + ')}'));
 assert(companion.includes('https://hexagonmath.org/pdf/2610.00200v2'));
 const companionTitle = /pdftitle=\{([^}]*)\}/.exec(companion)[1];
-const companionPages = pages(read('paper/grh-uniform.pdf'), author, companionTitle);
-console.log('Companion PDF metadata checked, ' + companionPages.length + ' pages');
+checkPdf('paper/grh-uniform.tex', companionTitle);
 const metadata = JSON.parse(read('.zenodo.json'));
 assert.equal(metadata.title, title);
 assert.equal(metadata.version, version);
