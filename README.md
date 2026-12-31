@@ -2,11 +2,23 @@
 
 [Standalone PDF](paper/main.pdf) | [Submission PDF](paper/tlms-submission.pdf)
 
-Paper 6, version 5.1.0, December 31, 2026.
+Paper 6, version 5.2.0, December 31, 2026.
 
 **Sole responsible author** omoriray
 
-> **Companion note.** [Supplement under Dirichlet GRH](paper/grh-uniform.pdf) and [source](paper/grh-uniform.tex). The conditional bound allows growing quadratic data in A/C and fixed Fricke data in D. The note passed an independent AI check, not formal peer review.
+> **Companion preview** ([PDF](paper/grh-uniform.pdf), [source](paper/grh-uniform.tex)).
+> The revised bound is $\exp(c\log_2 x/\log_3 x)$ for A/C with
+> $\log(2R)\le c' (\log_2 x)/3$ and for D with fixed Fricke data.
+> Independent AI review of this revision is pending.
+
+The companion assumes that every real primitive Dirichlet $L$-function,
+including zeta away from its pole, is zero-free in $\Re s>31/32$.
+[Cureton and Thorner, Hexagon 2610.00200v2, p. 3, Theorem 1.1 and Corollary 1.2](https://hexagonmath.org/pdf/2610.00200v2#page=3)
+give this input over $\mathbb Q$. We rely on the preprint statement
+and have not independently verified its formalization. GRH for these
+same real characters also suffices. The finite test in Section 5 of
+the companion and all results of the main paper are independent of
+this input.
 
 ## Results
 
@@ -71,7 +83,7 @@ two restrictions by varying the rational invariant. For fixed data
 the proof realizes this exponent with norm hits in the sparse case
 above. The ceiling applies only to this method of certification.
 
-The proofs are unconditional. Appendix A derives the moving-arc estimate
+The main paper's proofs are unconditional. Appendix A derives the moving-arc estimate
 over $\mathbb Q(\sqrt 2)$. For both counts with fixed data Section 9 gives
 a finite test for a possible obstruction to replacing $(\log_3 x)^2$
 by $\log_3 x$ in the bound for all sufficiently large $x$.
@@ -99,10 +111,15 @@ pip packages are required. From the repository root run
 node .github/check.mjs
 ```
 
-The check compiles both sources with Tectonic, inspects diagnostics, converts
+The check compiles both main editions with Tectonic, inspects diagnostics, converts
 the PDF streams to ASCII, checks the file tree, compares editions and runs
-all six Python programs. Use `--compare-head` after committing the PDFs to compare
-rebuilt drawing commands with the committed versions.
+all seven Python programs. It checks the companion's date, citation and
+PDF metadata. The new exact arithmetic certificate reads the companion
+source and tests the contour, sampling, support and collision margins
+with in-memory mutations. It does not verify the analytic input or the
+asymptotic arguments. Use `--only-cached` for offline builds and
+`--compare-head` after committing the PDFs to compare rebuilt drawing
+commands for the two main editions with the committed versions.
 
 The individual commands are
 
@@ -116,6 +133,7 @@ python3 -E -B scripts/verify_paper6_qcurve.py
 python3 -E -B scripts/audit_qcurve_lemma20.py
 python3 -E -B scripts/verify_v4.py
 python3 -E -B scripts/verify_v5_dichotomy_effective.py
+python3 -E -B scripts/verify_v52_margins.py
 ```
 
 On Windows use `python` in place of `python3`. The check sets

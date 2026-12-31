@@ -8,7 +8,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'latin1');
 const title = 'Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting';
-const version = '5.1.0';
+const version = '5.2.0';
 const date = 'December 31, 2026';
 const author = 'omoriray';
 const isoDate = '2026-12-31';
@@ -29,13 +29,13 @@ function checkTree(dir) {
 }
 
 // Compare the page drawing commands, ignoring timestamps and compression.
-function pages(pdf, byline) {
+function pages(pdf, byline, pdfTitle = title) {
   assert.doesNotMatch(pdf, /[^\t\n\r\x20-\x7e]/);
   assert(pdf.startsWith('%PDF-1.5\n%ASCII\n') && pdf.endsWith('%%EOF\n'));
   const streams = [...pdf.matchAll(/\nstream\n([\da-f\n]+)>\nendstream/g)]
     .map(m => inflateSync(Buffer.from(m[1].replaceAll('\n', ''), 'hex')).toString('latin1'));
   const hex = value => Buffer.from('\ufeff' + value, 'utf16le').swap16().toString('hex');
-  assert(streams.some(s => s.includes('/Title<' + hex(title) + '>/Author<' + hex(byline) + '>')),
+  assert(streams.some(s => s.includes('/Title<' + hex(pdfTitle) + '>/Author<' + hex(byline) + '>')),
     'PDF title or author mismatch');
   const content = streams.filter(s => s.includes(' BT '));
   assert(content.length, 'Missing PDF pages');
@@ -111,7 +111,8 @@ for (const edition of ['main', 'tlms-submission']) {
   const base = 'paper/' + edition;
   const buildLog = base + '.build.log';
   const fd = openSync(buildLog, 'w');
-  const run = spawnSync('tectonic', ['-X', 'compile', '--keep-logs', base + '.tex'],
+  const cached = process.argv.includes('--only-cached') ? ['--only-cached'] : [];
+  const run = spawnSync('tectonic', ['-X', 'compile', ...cached, '--keep-logs', base + '.tex'],
     { env, stdio: ['ignore', fd, fd] });
   closeSync(fd);
   if (run.error) throw run.error;
@@ -130,6 +131,12 @@ const journal = checkPaper('paper/tlms-submission.tex');
 assert.deepEqual(pages(read('paper/main.pdf'), author),
   pages(read('paper/tlms-submission.pdf'), author), 'PDF page content differs');
 assert.equal(journal, main, 'Manuscripts differ');
+const companion = read('paper/grh-uniform.tex');
+assert(companion.includes('\\date{' + date + ' (v' + version + ')}'));
+assert(companion.includes('https://hexagonmath.org/pdf/2610.00200v2'));
+const companionTitle = /pdftitle=\{([^}]*)\}/.exec(companion)[1];
+const companionPages = pages(read('paper/grh-uniform.pdf'), author, companionTitle);
+console.log('Companion PDF metadata checked, ' + companionPages.length + ' pages');
 const metadata = JSON.parse(read('.zenodo.json'));
 assert.equal(metadata.title, title);
 assert.equal(metadata.version, version);
@@ -162,7 +169,7 @@ console.log('ASCII, metadata and edition sync passed');
 
 for (const file of ['verify_paper6_extensions.py', 'audit_paper6_round1.py',
     'verify_paper6_qcurve.py', 'audit_qcurve_lemma20.py', 'verify_v4.py',
-    'verify_v5_dichotomy_effective.py']) {
+    'verify_v5_dichotomy_effective.py', 'verify_v52_margins.py']) {
   // Ignore PYTHONOPTIMIZE so the finite checks always execute their assertions.
   const result = spawnSync(python, ['-E', '-B', 'scripts/' + file], { stdio: 'inherit' });
   if (result.error) throw result.error;

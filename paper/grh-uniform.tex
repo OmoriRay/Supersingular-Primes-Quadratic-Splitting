@@ -1,5 +1,8 @@
 \documentclass[11pt,reqno]{amsart}
 \usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,unicode,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Uniform lower bounds for supersingular primes from a zero-free half-plane},
+  pdfauthor={omoriray}}
 \setlength{\textwidth}{5.65in}
 \setlength{\textheight}{8.65in}
 \calclayout
@@ -13,22 +16,27 @@
 \newcommand{\symb}[2]{\left(\frac{#1}{#2}\right)}
 \newtheorem*{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
-\title[Uniform bounds under Dirichlet GRH]{A uniform lower bound for supersingular primes\\ under Dirichlet GRH}
+\title[Uniform bounds from a zero-free half-plane]{Uniform lower bounds for supersingular primes\\ from a zero-free half-plane}
+\author{omoriray}
+\date{December 31, 2026 (v5.2.0)}
 \begin{document}
 \begin{abstract}
-One pool of primes of polynomial size in the logarithm of the
-target cutoff suffices under Dirichlet GRH. This saves one factor
+Assuming nonvanishing in $\Re z>31/32$ for real primitive
+Dirichlet $L$-functions, including zeta away from its pole, one
+prime pool of polynomial size in the logarithm of the target
+cutoff suffices. This saves one factor
 of $\log_3 x$ in the denominator of the exponent in Theorems A, C
 and D of the accompanying manuscript. In the real-embedding case
 the logarithm of the allowed odd radical can reach a small absolute
-multiple of $\log_2 x$.
+multiple of $\log_2 x$. We give a finite test without this input.
 \end{abstract}
 \maketitle
 
 \section{Statement and scope}
 References prefixed by M refer to \emph{Lower Bounds for
 Supersingular Primes with Prescribed Quadratic Splitting},
-\texttt{paper/main.tex}. We use its arithmetic lemmas and its
+\texttt{paper/main.tex}, v5.0.0 (unchanged numbering and mathematics
+in v5.2.0). We use its arithmetic lemmas and its
 unconditional moving-arc lemma. Write $\log_j$ for iterated natural
 logarithms and $\omega_{\odd}$ for the number of distinct odd prime
 factors. Set
@@ -37,12 +45,25 @@ factors. Set
  s=\kappa V/\log V,\quad
  G_c(x)=\exp\left(c\,\frac{\log_2 x}{\log_3 x}\right).
 \]
-Assume GRH for primitive Dirichlet $L$-functions, including the
-conductor-one function $\zeta$. Only real primitive characters
-are used. No hypothesis on other $L$-functions is required.
+\noindent\textbf{Zero-free input (Z).}
+For every real primitive Dirichlet character $\chi$, including
+the trivial character of conductor one, assume
+\[
+ L(z,\chi)\ne0\quad(\Re z>31/32)
+ \quad\text{wherever holomorphic}.
+\]
+Here $L(z,\chi)=\zeta(z)$ in conductor one, with a simple pole at one.
+Cureton and Thorner \cite[p.~3, Theorem~1.1 and Corollary~1.2]{CT}
+state results implying (Z): take the field $\Q$ for zeta and
+the finite-order Hecke characters of $\Q$ corresponding to real
+primitive Dirichlet characters for the other functions.
+We use their preprint statement as an explicit external input.
+We have not independently checked its formalization.
+Alternatively, GRH for these real primitive functions implies (Z).
+No GRH for complex characters or for the moving arcs is required.
 
 \begin{theorem}
-There are absolute $\kappa,c,c'>0$ with the following properties.
+Under (Z) there are absolute $\kappa,c,c'>0$ with the following properties.
 
 \smallskip
 \noindent\emph{A and C.}
@@ -89,16 +110,15 @@ at most $x$. The threshold here may depend on all the fixed data.
 \end{theorem}
 
 \section{Uniform control of the first pool}
-We give a derivation with a power saving weaker than the usual
-GRH estimate to make the conductor dependence explicit.
+We derive a power saving from (Z) with uniform conductor dependence.
 
 \begin{lemma}
 For a real primitive character $\chi$ of conductor $d$ let
-$\epsilon_\chi=1$ for $d=1$ and zero otherwise. Under the stated
-hypothesis, uniformly for $y\ge 3$,
+$\epsilon_\chi=1$ for $d=1$ and zero otherwise. Under (Z),
+uniformly for $y\ge 3$,
 \[
  \sum_{r\le y,\ r\ {\rm prime}}\chi(r)
- =\epsilon_\chi\Li(y)+O\big(y^{7/8}\log(2dy)\big),
+ =\epsilon_\chi\Li(y)+O\big(y^{79/80}\log(2dy)\big),
  \qquad \Li(y)=\int_2^y\frac{du}{\log u}.
 \]
 \end{lemma}
@@ -109,10 +129,11 @@ For $\Re z>0$ partial summation gives the nonprincipal continuation
 $z\int_1^\infty(\sum_{n\le u}\chi(n))u^{-z-1}du$ with inner sum
 bounded by $d$. For $\zeta$ the corresponding formula is
 $z/(z-1)-z\int_1^\infty\{u\}u^{-z-1}du$.
-Thus $F$ is holomorphic there and on $\Re z\ge5/8$ is
-$O(d(2+|z|))$.
+Thus $F$ is holomorphic there, with $F(1)=1/2$ for $d=1$,
+and on $\Re z\ge 97/100$ is $O(d(2+|z|))$.
 
-For clarity, there are no zeros on the line one. For real $v\ne0$
+For the GRH alternative we recall why there are no zeros on
+the line one, already covered by (Z). For real $v\ne0$
 and $\sigma>1$ the Euler products give
 \[
  \zeta(\sigma)^3|L(\sigma+iv,\chi)|^4
@@ -131,19 +152,27 @@ $1/2$ would give a convergent Dirichlet series there, by interchanging
 the nonnegative Taylor terms of $n^{-2}\exp((3/2)\log n)$,
 contradicting the squares. The pole of $\zeta$ is canceled in $F$.
 
-By GRH and the Euler products, $F$ has a holomorphic logarithm
-on the closed disk of radius $11/8$ about $2+iv$ and a neighborhood
-of it. At the center $|F|\asymp1$ by absolute convergence.
+Use concentric disks about $2+iv$ of radii
+\[
+ R_1=1.030,\qquad R_2=1.028,\qquad R_3=1.025 .
+\]
+Since $2-R_1=97/100>31/32$, (Z) gives a holomorphic logarithm
+of $F$ on a neighborhood of the largest closed disk.
+At the center $|F|\asymp1$ by absolute convergence of the Euler
+product and $1/3\le |(1+iv)/(3+iv)|\le1$.
 Choose the imaginary part of the logarithm there in $[-\pi,\pi]$.
 Its real part throughout the disk is at most
-$O(\log(2d(2+|v|)))$. Borel--Carath\'eodory on radius $21/16$
-and Cauchy's derivative estimate on radius $5/4$ give
+$O(\log(2d(2+|v|)))$. Borel--Carath\'eodory bounds the modulus
+of the logarithm by the same order on radius $R_2$.
+Cauchy's estimate on circles of radius $R_2-R_3$ about points
+in the smallest disk, with $2-R_3=39/40$, gives
 \[
  \frac{F'}F(\sigma+iv)\ll\log(2d(2+|v|))
- \qquad(3/4\le\sigma\le2).
+ \qquad(39/40\le\sigma\le2).
 \]
-Consequently the same estimate holds for $L'/L$ on the left
-edge and on horizontal segments at heights $|v|\ge2$.
+Since $L'/L=F'/F-\epsilon_\chi(1/(z-1)-1/(z+1))$, the same
+estimate holds for $L'/L$ on the left edge and on horizontal
+segments at heights $|v|\ge2$.
 
 With $\Lambda$ the von Mangoldt function, Mellin inversion of
 $(1-u)_+$ gives
@@ -151,18 +180,27 @@ $(1-u)_+$ gives
  \sum_{n\le y}(y-n)\Lambda(n)\chi(n)
  =\frac1{2\pi i}\int_{(2)}-\frac{L'}L(z)
        \frac{y^{z+1}}{z(z+1)}\,dz
- =\epsilon_\chi y^2/2+O(y^{7/4}\log(2d)).
+ =\epsilon_\chi y^2/2+O(y^{79/40}\log(2d)).
 \]
 Indeed the kernel has transform $1/(z(z+1))$, the initial series
-converges absolutely, and shifting to $3/4$ crosses only the
-possible pole at one. The preceding bound kills the horizontal
-integrals and is integrable against $(1+v^2)^{-1}$.
-Subtract the formula at $y$ from that at $y+y^{7/8}$ and divide by $y^{7/8}$.
-The extra interval costs $O(y^{7/8}\log(2y))$ by absolute values,
-so the unsmoothed weighted sum is
-$\epsilon_\chi y+O(y^{7/8}\log(2dy))$. Prime powers of exponent
+converges absolutely, and shifting to $39/40$ crosses only the
+possible pole at one, of residue $+1$ for $-\zeta'/\zeta$.
+The horizontal integrals vanish as the height tends to infinity
+for fixed $d,y$. On the new line $1+39/40=79/40$ and integrating
+the logarithmic bound against $(1+v^2)^{-1}$ costs $O(\log(2d))$.
+
+Put $h=y^{79/80}$. Subtract the formula at $y$ from that at
+$y+h$ and divide by $h$. The main term is $\epsilon_\chi(y+h/2)$
+and the error is $O(y^{79/40}\log(2d)/h)=O(h\log(2d))$.
+The weights equal one through $y$ and lie in $[0,1]$ on the
+extra interval, which costs $O(h\log(2y))$ by absolute values.
+Thus the unsmoothed weighted sum is
+$\epsilon_\chi y+O(y^{79/80}\log(2dy))$. Prime powers of exponent
 at least two cost $O(\sqrt y\log y)$ by summing at most $\log y$
-per base. Partial summation proves the assertion.
+per base. Partial summation against $1/\log u$ gives the stated
+integral up to a bounded lower endpoint term. The error is
+$O(y^{79/80}\log(2dy))$ since $1/\log u$ has bounded variation
+on $[2,\infty)$.
 \end{proof}
 
 Let $A\ge128$ be a sufficiently large absolute constant,
@@ -190,9 +228,12 @@ one boundary term), the lemma gives in both constructions
  M\gg X/\log X,\qquad
  \max_{2<p\le e^s,\ p\ {\rm prime}}
  \frac1M\left|\sum_{r\in\mathcal U}(r/p)\right|
- \ll X^{-1/8}(s+\log X)\log X=o(1).
+ \ll X^{-1/80}(s+\log X)\log X=o(1).
 \]
-Both classes were estimated before the choice of pool. Multiplying
+Indeed each class has main term $(\Li(X)-\Li(X/C_1))/4$
+of order $X/\log X$, and every twisted conductor is at most
+$8e^s$. The relative error is $O_A(s^{1-A/80}\log s)$, with
+$1-A/80\le-3/5$. Both classes were estimated before the choice of pool. Multiplying
 by $(2/p)$ throughout class seven preserves this bound.
 
 For a target $p$ use the symbol $(r/p)$ in A/C and $(b_r/p)$ in D.
@@ -205,7 +246,8 @@ probability at most
 \[
                     e^{\delta s}(4/5)^K=o(1).
 \]
-There is no independence assumption between targets. Taking the
+Indeed $\log(5/4)\ge1/5$. There is no independence assumption
+between targets. Taking the
 product of distinct draws preserves each negative witness, which
 necessarily differs from its target. Its logarithm is at most
 $KA\log s$ and it has at most $K$ prime factors. These statements
@@ -256,7 +298,8 @@ $T_*\ge h!\ge(h/2)^{h/2}$ gives
 \[
  \log T_*\ge(1+o(1))\frac{\kappa V}{32\log 2},
 \]
-impossible for our $c'$. This proves both parts of M (7.1)
+impossible since $2c'=\kappa/128<\kappa/(32\log 2)$.
+This proves both parts of M (7.1)
 (\texttt{varycost}) at the new scale. No cost depends on the
 number of fields sharing the same ramified primes.
 
@@ -267,7 +310,10 @@ $D_0$ be the product of its distinct primes. Then
  \log D_0\le KA\log s\le V/100,\qquad
  (\log 2)\omega_{\odd}(D_0)\le s/8 .
 \]
-We need no coprimality of $D_0$ with $T_*$ or $S_*$. Put
+Indeed $KA\log s/V\to10\delta A\kappa\le\delta/100$
+and $K\log 2/s\to10\delta\log 2<1/8$, leaving room for fixed
+factors in D as well. We need no coprimality of $D_0$ with
+$T_*$ or $S_*$. Put
 $T=T_*D_0\le Y$. By M, Lemma 7.1, one
 $t=T2^i3^j\asymp Y$ supports $\gg Y/V$ distinct row primes
 $q\asymp Y$ in the fixed sign interval. The constants are
@@ -337,23 +383,28 @@ $\eta=e^{-s/16}$. We require
  \Big\|\sum_{r\mid t} n_r\theta_r\Big\|\ge\eta
  \quad\text{for every nonzero vector with }n_r\in\{0,\pm4,\pm8\},
 \]
-and also for integral vectors of support and coefficient magnitude
-at most any prescribed fixed $B$. The latter follows deterministically
+and also for every nonzero integral vector of support size and
+coefficient magnitude at most any prescribed fixed positive integer
+$B$. The latter follows deterministically
 from M (9.3) (\texttt{balance}) with exponent $B/2$ in place of
 four. Indeed the product of the active primes is at most $T_0X^B$.
 The signed ideal product with powers $|n_r|$ has norm at most
 $(T_0X^B)^B$. A balanced generator has embeddings
 $O((T_0X^B)^{B/2})$ differing by at least $2\sqrt2$ since the
 conjugate ideal valuations are unequal at an active prime.
+Thus the distance is $\gg_B(T_0X^B)^{-B/2}>\eta$ eventually,
+since $\log X=A\log s=o(s)$.
 
 For the first requirement assign each distinct active prime to
 $T_0$ if possible and otherwise to a single draw position.
 Enumerate all $5^{K+\omega(T_0)}$ coefficient tables, requiring
-distinctness only among active primes. This enumeration covers
+distinctness only among active primes. Ignore the all-zero table.
+This enumeration covers
 repetitions and overlaps without conditioning the draws.
 Separate the variable positions by absolute coefficient four
 or eight. Put $D_*=e^{s/1024}$. If both group products are below
-$D_*$, M (9.3) gives distance $\gg(T_0D_*^2)^{-4}>\eta$ eventually.
+$D_*$, M (9.3) gives distance $\gg(T_0D_*^2)^{-4}>\eta$ eventually
+since $8/1024<1/16$.
 Otherwise designate a large group. Its first
 $h=\lceil\log D_*/\log X\rceil$ active positions in index order
 exist. Fix all other draws. The prefix was specified by the table,
@@ -373,7 +424,7 @@ and designated group by
 \[
  O(s)h!(C_2\log X)^h(\eta+C_1^{h/2}D_*^{-1/2}).
 \]
-Here $h=o(s)$ and
+Here $h=o(s)$, so $C_1^{h/2}D_*^{-1/2}=\exp((-1/2048+o(1))s)$, and
 $\log(h!(C_2\log X)^h)\le(1/(1024A)+o(1))s$.
 Since $10\delta\log 5+1/(1024A)<1/2048$, summing over both
 choices and all tables costs $o(1)$. Together with the witness
@@ -438,23 +489,29 @@ This includes both marked roots over a parameter, $p\mid t$
 and the possible single row $q=p$. It contradicts the arc count.
 
 Both rational prime counts are therefore at least $e^{\delta s}$.
-Since $\log_2 x=3V$ and $\log_3 x=\log V+\log 3$, this implies
-the theorem with room to spare. For D apply the rational bound at
+Since $\log_2 x=3V$ and $\log_3 x=\log V+\log 3$,
+$\log G_c(x)<3\delta s/8$ for large $x$. For D apply the
+stronger rational bound at
 $x^{1/[F:N_0]}$ and choose one place over each qualifying
 degree-one prime. Its norm is at most $x$ and distinct rational
 primes give distinct places. The fixed shift in $\log_2 x$
-is absorbed by the same $c$.
+changes $s$ by a factor $1+o(1)$, so the same $c$ works.
 
-\section{What follows without GRH}
+\section{A finite test without the zero-free input}
 The argument gives an unconditional finite test, extending M,
-Corollary 9.2 to the varying A/C inputs. With the constants chosen
-sufficiently small as above, failure of the rational prime bound
-forces more than $s^2$ primes in the corresponding target set to
-satisfy
+Corollary 9.2 to the varying A/C inputs. Choose the absolute
+constants as below. For every sufficiently large real $x$,
+uniformly over the admissible lists and exclusions in A/C
+(threshold depending only on $E/F,M'$), or for fixed data in D
+(threshold depending on those data), failure of the rational
+prime bound $G_c(x)$ forces more than $s^2$ primes in the
+corresponding target set through $e^s$ to satisfy
 \[
               \left|\sum_{r\in\mathcal U}(r/p)\right|>M/2 .
 \]
-Indeed the initial draws still cover all nonexceptional targets
+Indeed failure gives fewer than $e^{\delta s}$ targets.
+The pool size bound holds without (Z) by M, Lemmas 6.1 and 7.2.
+Thus the initial draws still cover all nonexceptional targets
 with probability $1-o(1)$. For A/C, if at most $s^2$ remain, use
 $\lceil 10\log s\rceil$ further independent uniform integers up to
 $\lceil e^{2s}\rceil$ as at the end of M, Lemma 6.1. Complete
@@ -493,4 +550,12 @@ over all small primes without a size bound adequate here.
 The subsequence conclusions supply no spacing bound on crossings.
 These observations identify the missing implication in those
 estimates and give no obstruction to a different unconditional proof.
+
+\begin{thebibliography}{CT}
+\bibitem{CT}
+D.~Cureton and J.~Thorner,
+\emph{Report: A quasi-Riemann hypothesis for Dedekind zeta functions},
+preprint, \href{https://hexagonmath.org/pdf/2610.00200v2}{Hexagon 2610.00200v2}
+(2026).
+\end{thebibliography}
 \end{document}
