@@ -55,6 +55,13 @@ def check(tex):
     assert real[0] == base + support and delta + real[0] < real[1] == Q(1, 2), "real collisions"
     assert fricke[0] == support and delta + fricke[0] + arc < fricke[1] == Q(1, 2), "Fricke collisions"
     assert 3 / number(r"c=\delta\kappa/") < 1, "final scale"
+    proof, test = tex.split(r"\label{uniformtest}")
+    for prefix in (r"c=\delta\kappa/", r"c'=\kappa/"):
+        # Do not count 2c' as a second declaration of c'.
+        pattern = r"(?<!\w)" + re.escape(prefix) + r"(\d+(?:[./]\d+)?)"
+        declared, repeated = re.findall(pattern, proof), re.findall(pattern, test)
+        assert len(declared) == len(repeated) == 1, prefix
+        assert Q(declared[0]) == Q(repeated[0]), "finite test constants"
 
 
 paper = (Path(__file__).resolve().parents[1] / "paper/main.tex").read_text("utf-8")
@@ -64,6 +71,8 @@ source, _ = section.split(r"\appendix")
 assert r"\begin{theorem}\label{F}" in source and r"\label{uniformtest}" in source
 check(source)
 mutations = [
+    (r"with $c=\delta\kappa/8$", r"with $c=\delta\kappa/2$", "finite test constants"),
+    (r"and $c'=\kappa/256$", r"and $c'=\kappa/128$", "finite test constants"),
     ("1.030", "1.03125", "open half-plane"),
     ("1.028", "1.025", "disk gaps"),
     ("1.025", "1.024", "derivative reach"),

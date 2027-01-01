@@ -8,7 +8,8 @@ Paper 6, version 6.0.0, January 1, 2027.
 
 The two editions have identical text. Theorems A-E and the finite
 tests are unconditional. Theorem F uses the zero-free hypothesis (Z)
-specified below. Version 6.0.0 has not been independently reviewed.
+specified below. The integration received an independent AI review.
+It has not undergone formal peer review.
 
 ## Results
 
@@ -129,7 +130,7 @@ streams to ASCII, checks the file tree, references, citations and metadata,
 compares the TeX sources and PDF drawing commands and runs all seven
 Python programs. The exact arithmetic check reads Section 11 of
 `paper/main.tex` and tests the contour, sampling, support, angular and
-collision margins with 19 in-memory mutations. It does not verify the
+collision margins with 21 in-memory mutations. It does not verify the
 analytic input or the asymptotic arguments. Use `--only-cached` for
 offline builds. After committing the PDFs, use `--compare-head` to
 compare the rebuilt pages with both committed editions.
