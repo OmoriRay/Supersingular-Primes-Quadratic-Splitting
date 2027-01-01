@@ -1,4 +1,4 @@
-"""Exact checks of the companion's numerical inequalities, without analytic inputs."""
+"""Exact checks of the numerical inequalities for Theorem F, without analytic inputs."""
 
 from fractions import Fraction as Q
 from pathlib import Path
@@ -57,7 +57,11 @@ def check(tex):
     assert 3 / number(r"c=\delta\kappa/") < 1, "final scale"
 
 
-source = (Path(__file__).resolve().parents[1] / "paper/grh-uniform.tex").read_text("utf-8")
+paper = (Path(__file__).resolve().parents[1] / "paper/main.tex").read_text("utf-8")
+# Earlier arguments use different scales and share some of the same formulas.
+_, section = paper.split(r"\label{uniform}")
+source, _ = section.split(r"\appendix")
+assert r"\begin{theorem}\label{F}" in source and r"\label{uniformtest}" in source
 check(source)
 mutations = [
     ("1.030", "1.03125", "open half-plane"),
@@ -88,4 +92,4 @@ for old, new, reason in mutations:
         assert error.args == (reason,), (old, error)
     else:
         raise AssertionError(f"undetected mutation {old} -> {new}")
-print(f"PASS exact companion margins and {len(mutations)} mutation controls")
+print(f"PASS exact Theorem F margins and {len(mutations)} mutation controls")

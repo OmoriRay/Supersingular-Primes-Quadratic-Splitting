@@ -1,24 +1,14 @@
 # Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting
 
-[Standalone PDF](paper/main.pdf) | [Submission PDF](paper/tlms-submission.pdf)
+[Main PDF](paper/main.pdf) | [Submission PDF](paper/tlms-submission.pdf)
 
-Paper 6, version 5.2.0, December 31, 2026.
+Paper 6, version 6.0.0, January 1, 2027.
 
 **Sole responsible author** omoriray
 
-> **Companion note** ([PDF](paper/grh-uniform.pdf), [source](paper/grh-uniform.tex)).
-> The revised bound is $\exp(c\log_2 x/\log_3 x)$ for A/C with
-> $\log(2R)\le c' (\log_2 x)/3$ and for D with fixed Fricke data.
-> The revision passed independent AI review. It has not undergone formal peer review.
-
-The companion assumes that every real primitive Dirichlet $L$-function,
-including zeta away from its pole, is zero-free in $\Re s>31/32$.
-[Cureton and Thorner, Hexagon 2610.00200v2, p. 3, Theorem 1.1 and Corollary 1.2](https://hexagonmath.org/pdf/2610.00200v2#page=3)
-give this input over $\mathbb Q$. We rely on the preprint statement
-and have not independently verified its formalization. GRH for these
-same real characters also suffices. The finite test in Section 5 of
-the companion and all results of the main paper are independent of
-this input.
+The two editions have identical text. Theorems A-E and the finite
+tests are unconditional. Theorem F uses the zero-free hypothesis (Z)
+specified below. Version 6.0.0 has not been independently reviewed.
 
 ## Results
 
@@ -68,6 +58,13 @@ be empty. Subscripts on $\log$ denote iterated natural logarithms.
   For every sufficiently large $x$ the exponential bound holds for
   any fixed $0<c<\log(2)/(16e)$ for the first count and
   $0<c<\log(2)/(1280e)$ for the Fricke count.
+- **Theorem F** (Section 11) assumes (Z) and gives
+  $\exp(c\log_2 x/\log_3 x)$ as a lower bound for all sufficiently
+  large $x$. For A/C the lists and exclusions may vary subject to
+  $\log(2R)\le c'(\log_2 x)/3$. The threshold depends only on
+  $E/F$ and the fixed modulus $M'$ (take $M'=1$ for A). For D all
+  data are fixed, and the same bound holds for places of norm at
+  most $x$ above qualifying degree-one primes.
 
 Before amplification, Section 10 uses $d=-8aq$ with $a$ odd and squarefree and $q$ prime
 for the first count, and $d=-8q$ with $q\equiv1\pmod8$ on the quotient.
@@ -83,22 +80,38 @@ two restrictions by varying the rational invariant. For fixed data
 the proof realizes this exponent with norm hits in the sparse case
 above. The ceiling applies only to this method of certification.
 
-The main paper's proofs are unconditional. Appendix A derives the moving-arc estimate
-over $\mathbb Q(\sqrt 2)$. For both counts with fixed data Section 9 gives
-a finite test for a possible obstruction to replacing $(\log_3 x)^2$
-by $\log_3 x$ in the bound for all sufficiently large $x$.
+## Theorem F and the unconditional test
+
+Section 11.1 assumes **(Z)**, nonvanishing in $\Re z>31/32$ for
+every real primitive Dirichlet $L$-function, including the trivial
+character of conductor one (zeta away from its pole). We use
+[Cureton and Thorner, Hexagon 2610.00200v2, p. 3, Theorem 1.1 and Corollary 1.2](https://hexagonmath.org/pdf/2610.00200v2#page=3)
+over $\mathbb Q$ as an external input. We have not independently
+replayed the formalization. GRH for these same functions also
+suffices. Appendix A proves the moving-arc estimate unconditionally.
+
+Section 11.2 controls a single prime pool. Sections 11.3 and 11.4
+apply it to A/C and D respectively. Section 11.5 extends the
+fixed-data test of Corollary 9.2 to the varying A/C inputs.
+With $V=(\log_2 x)/3$ and $s=\kappa V/\log V$, Corollary 11.2
+shows unconditionally that failure of the rational prime bound
+for sufficiently large $x$ forces more than $s^2$ target primes
+$p\le e^s$ with an absolute Legendre-symbol sum exceeding half
+the size of the corresponding pool.
 
 ## Methodology and AI assistance
 
 omoriray directed the project and is solely responsible for the paper.
 As detailed in Section 1.1, OpenAI Codex assisted with mathematical
-arguments, internal review, reference checks, writing, revision and
-computational verification. The scripts test finite examples, including
+arguments, internal review, reference checks, writing, revision,
+integration of Theorem F and computational verification. The scripts
+test finite examples, including
 the two-prime discriminant at $p=919$ and the two degree-one places
 at $p=47$ for $s_0=100\sqrt 2/3$. The v4 checks also cover variable
 Fricke fields, hits at $103$ and $383$, shared prime factors, exact
-height thresholds, sieve identities and negative controls. The v5 checks cover shared-factor allocations,
-angular selection, sieve identities, prime moments and dyadic cutoffs.
+height thresholds, sieve identities and negative controls. The v5 checks
+cover shared-factor allocations, angular selection, sieve identities,
+prime moments and dyadic cutoffs.
 These checks supply no asymptotic estimates.
 
 ## Reproduce
@@ -111,22 +124,21 @@ pip packages are required. From the repository root run
 node .github/check.mjs
 ```
 
-The check compiles both main editions and the companion with Tectonic, inspects diagnostics, converts
-the PDF streams to ASCII, checks the file tree, compares editions and runs
-all seven Python programs. It checks the companion's date, citation and
-PDF metadata. The new exact arithmetic certificate reads the companion
-source and tests the contour, sampling, support and collision margins
-with in-memory mutations. It does not verify the analytic input or the
-asymptotic arguments. Use `--only-cached` for offline builds and
-`--compare-head` after committing the PDFs to compare rebuilt drawing
-commands for all three PDFs with the committed versions.
+The check builds both editions, inspects diagnostics, converts the PDF
+streams to ASCII, checks the file tree, references, citations and metadata,
+compares the TeX sources and PDF drawing commands and runs all seven
+Python programs. The exact arithmetic check reads Section 11 of
+`paper/main.tex` and tests the contour, sampling, support, angular and
+collision margins with 19 in-memory mutations. It does not verify the
+analytic input or the asymptotic arguments. Use `--only-cached` for
+offline builds. After committing the PDFs, use `--compare-head` to
+compare the rebuilt pages with both committed editions.
 
 The individual commands are
 
 ```sh
 tectonic -X compile --keep-logs paper/main.tex
 tectonic -X compile --keep-logs paper/tlms-submission.tex
-tectonic -X compile --keep-logs paper/grh-uniform.tex
 node scripts/ascii-pdf.mjs
 python3 -E -B scripts/verify_paper6_extensions.py
 python3 -E -B scripts/audit_paper6_round1.py
@@ -139,10 +151,13 @@ python3 -E -B scripts/verify_v52_margins.py
 
 On Windows use `python` in place of `python3`. The check sets
 FONTCONFIG_FILE on Windows to the absolute path of
-`.github/fonts.conf`. For manual builds set it in PowerShell first.
+`.github/fonts.conf`. For manual builds with Tectonic installed in
+`$HOME/.local/bin`, set the process environment in PowerShell first.
 
 ```powershell
+$env:PATH = "$HOME\.local\bin;$env:PATH"
 $env:FONTCONFIG_FILE = (Resolve-Path .github/fonts.conf).Path
+tectonic --version
 ```
 
 ## Citation and license

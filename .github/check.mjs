@@ -8,10 +8,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'latin1');
 const title = 'Lower Bounds for Supersingular Primes with Prescribed Quadratic Splitting';
-const version = '5.2.0';
-const date = 'December 31, 2026';
+const version = '6.0.0';
+const date = 'January 1, 2027';
 const author = 'omoriray';
-const isoDate = '2026-12-31';
+const isoDate = '2027-01-01';
 const python = process.platform === 'win32' ? 'python' : 'python3';
 
 function checkTree(dir) {
@@ -60,8 +60,20 @@ function checkPaper(path) {
   assert.deepEqual(refs.filter(k => !labels.includes(k)), [], 'Undefined references in ' + path);
   assert.deepEqual(cites.filter(k => !keys.includes(k)), [], 'Missing citations in ' + path);
   assert.deepEqual(keys.filter(k => !cites.includes(k)), [], 'Uncited entries in ' + path);
-  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 5);
-  assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C', 'D', 'E']);
+  assert.equal(matches(/\\begin\{(theorem)\}/g).length, 6);
+  assert.deepEqual(matches(/\\begin\{theorem\}\\label\{([A-Z])\}/g), ['A', 'B', 'C', 'D', 'E', 'F']);
+  for (const single of ['\\begin{document}', '\\begin{abstract}', '\\maketitle',
+      '\\begin{thebibliography}', '\\end{document}']) {
+    assert.equal(tex.split(single).length, 2, single + ' in ' + path);
+  }
+  const [uniform] = matches(/\\section\{[^}]+\}\\label\{uniform\}([\s\S]*?)\\appendix/g);
+  assert(uniform, 'Missing section for Theorem F in ' + path);
+  assert.equal(uniform.split('\\subsection{').length - 1, 5);
+  assert.match(uniform, /\\begin\{theorem\}\\label\{F\}\s+Under \(Z\)/);
+  assert.match(uniform, /\\begin\{corollary\}\\label\{uniformtest\}/);
+  assert(uniform.includes('\\cite[p.~3, Theorem~1.1 and Corollary~1.2]{CT}'));
+  assert(tex.includes('\\href{https://hexagonmath.org/pdf/2610.00200v2}{Hexagon 2610.00200v2}'));
+  assert.doesNotMatch(tex, /References prefixed by M|M, (?:Lemma|Theorem|\\S)|\blines \d+--\d+|\\texttt\{paper\//);
   assert.match(tex, /\\begin\{proposition\}\\label\{heightcap\}/);
   assert.match(tex, /\\begin\{equation\}\\label\{newseq\}/);
   assert.deepEqual(matches(/pdftitle=\{([^}]*)\}/g), [title]);
@@ -111,7 +123,8 @@ function checkPdf(path, pdfTitle) {
 
 const env = { ...process.env };
 if (process.platform === 'win32') env.FONTCONFIG_FILE = join(process.cwd(), '.github/fonts.conf');
-for (const edition of ['main', 'tlms-submission', 'grh-uniform']) {
+const editions = ['main', 'tlms-submission'];
+for (const edition of editions) {
   const base = 'paper/' + edition;
   const buildLog = base + '.build.log';
   const fd = openSync(buildLog, 'w');
@@ -126,20 +139,17 @@ for (const edition of ['main', 'tlms-submission', 'grh-uniform']) {
   const diagnostics = (output + '\n' + log).split(/\r?\n/).filter(line =>
     /warning:|error:|^!|overfull|underfull|undefined (references|citations)|missing character|fontconfig error/i.test(line));
   assert.equal(diagnostics.length, 0, diagnostics.join('\n'));
-  if (edition !== 'grh-uniform') assert.match(log, /Disclosure page 2\b/);
+  assert.match(log, /Disclosure page 2\b/);
 }
 execFileSync(process.execPath, ['scripts/ascii-pdf.mjs'], { stdio: 'inherit' });
+assert.deepEqual(readdirSync('paper').filter(name => /\.(tex|pdf)$/.test(name)).sort(),
+  editions.flatMap(name => [name + '.pdf', name + '.tex']));
 checkTree('.');
 const main = checkPaper('paper/main.tex');
 const journal = checkPaper('paper/tlms-submission.tex');
 assert.deepEqual(pages(read('paper/main.pdf'), author),
   pages(read('paper/tlms-submission.pdf'), author), 'PDF page content differs');
 assert.equal(journal, main, 'Manuscripts differ');
-const companion = read('paper/grh-uniform.tex');
-assert(companion.includes('\\date{' + date + ' (v' + version + ')}'));
-assert(companion.includes('https://hexagonmath.org/pdf/2610.00200v2'));
-const companionTitle = /pdftitle=\{([^}]*)\}/.exec(companion)[1];
-checkPdf('paper/grh-uniform.tex', companionTitle);
 const metadata = JSON.parse(read('.zenodo.json'));
 assert.equal(metadata.title, title);
 assert.equal(metadata.version, version);
@@ -160,11 +170,12 @@ assert(read('LICENSE').includes('Copyright (c) 2026 ' + author));
 const cff = read('CITATION.cff').replaceAll('\r\n', '\n');
 assert.deepEqual(cff.match(/^date-released:.*$/gm), ['date-released: "' + isoDate + '"']);
 assert.deepEqual(cff.match(/^license:.*$/gm), ['license: ' + metadata.license]);
-assert.deepEqual(cff.match(/^  (?:year|month):.*$/gm), ['  year: 2026', '  month: 12']);
+assert.deepEqual(cff.match(/^  (?:year|month):.*$/gm), ['  year: 2027', '  month: 1']);
 assert.deepEqual(cff.match(/^ *title:.*$/gm), ['title: "' + title + '"', '  title: "' + title + '"']);
 assert.deepEqual(cff.match(/^ *version:.*$/gm), ['version: "' + version + '"']);
 const abstract = JSON.parse(/^abstract: (.+)$/m.exec(cff)[1]);
 assert(abstract.includes('(log x)^2 / (log_2 x)^3') && metadata.description.startsWith(abstract + ' '));
+assert(abstract.includes('Theorem F') && abstract.includes('2610.00200v2'));
 assert.deepEqual(cff.match(/^ *notes:.*$/gm), ['  notes: "Paper 6, preprint v' + version + ', ' + date + '."']);
 assert.deepEqual(cff.match(/^ *authors:\n(?: +- .*\n)+/gm),
   ['authors:\n  - family-names: "' + author + '"\n', '  authors:\n    - family-names: "' + author + '"\n']);

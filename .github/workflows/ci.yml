@@ -15,5 +15,5 @@ jobs:
           node -e "require('node:assert')(parseInt(process.versions.node) >= 20)"
           python3 -E -c "import sys; assert sys.version_info >= (3, 11)"
           tectonic --version | grep -F 'Tectonic 0.17.0'
-      - name: Build both editions and the companion and run seven finite checks
+      - name: Build both editions and run all seven checks including Theorem F
         run: node .github/check.mjs --compare-head
